@@ -550,10 +550,10 @@ def _build_prompt(
     return system_prompt, user_prompt
 
 
-def _parse_verdict(response_text: str, dimension_id: str) -> dict[str, Any]:
+def _parse_verdict(response_text: str, dimension_id: str) -> dict[str, Any] | None:
     """
-    Parses the LLM response into a structured verdict dict.
-    Handles JSON extraction from markdown code blocks.
+    Parses the LLM response into a structured verdict dict, or None if it is
+    not a JSON object.  Handles JSON extraction from markdown code blocks.
     """
     # Try to extract JSON from code block
     text = response_text.strip()
@@ -571,14 +571,16 @@ def _parse_verdict(response_text: str, dimension_id: str) -> dict[str, Any]:
     except json.JSONDecodeError:
         pass
     _log.warning(f"Failed to parse LLM response as JSON for {dimension_id}")
-    # Return a minimal structure from the raw text
+    return None
+
+
+def _no_finding(dimension_id: str, reasoning: str, rating: str = config.RATING_MEDIUM) -> dict:
+    """Stand-in for the model's answer when there is none to use."""
     return {
         "dimension": dimension_id,
-        "verdict": "MEDIUM",
-        "confidence": 0.0,
-        "reasoning": response_text[:500],
+        "verdict": rating,
+        "reasoning": reasoning,
         "evidence": [],
-        "flags": ["parse_error"],
     }
 
 
@@ -743,6 +745,9 @@ def analyze_dimension(
     # True only when the model returned an answer we could read; only then is
     # its rating checked and its quotes verified.
     model_answered = False
+    # Set by this code only.  The model's own flags are kept apart, so text it
+    # writes can neither mark a sound verdict degraded nor imitate a check.
+    flags: list[str] = []
 
     if not retrieved_chunks:
         no_evidence_inst = dimension.get("no_evidence_handling", "")
@@ -759,13 +764,8 @@ def analyze_dimension(
         )
         if no_evidence_inst:
             reasoning += f" Config guidance: {no_evidence_inst}"
-        parsed = {
-            "dimension": dimension_id,
-            "verdict": raw_rating,
-            "reasoning": reasoning,
-            "evidence": [],
-            "flags": ["no_evidence"],
-        }
+        parsed = _no_finding(dimension_id, reasoning, raw_rating)
+        flags.append("no_evidence")
     else:
         try:
             reply = _call_model(
@@ -776,49 +776,44 @@ def analyze_dimension(
             )
         except Exception as e:
             _log.warning("Analysis model call failed for %s: %s", dimension_id, e)
-            parsed = {
-                "dimension": dimension_id,
-                "verdict": "MEDIUM",
-                "reasoning": f"Analysis model call failed: {e}",
-                "evidence": [],
-                "flags": ["analysis_error"],
-            }
+            parsed = _no_finding(dimension_id, f"Analysis model call failed: {e}")
+            flags.append("analysis_error")
         else:
             if reply.stop_reason == "refusal":
-                parsed = {
-                    "dimension": dimension_id,
-                    "verdict": "MEDIUM",
-                    "reasoning": f"The model declined the request ({reply.stop_detail or 'refusal'}); no finding.",
-                    "evidence": [],
-                    "flags": ["refusal"],
-                }
+                parsed = _no_finding(
+                    dimension_id,
+                    f"The model declined the request ({reply.stop_detail or 'refusal'}); no finding.",
+                )
+                flags.append("refusal")
             elif reply.stop_reason == "max_tokens":
-                parsed = {
-                    "dimension": dimension_id,
-                    "verdict": "MEDIUM",
-                    "reasoning": "The answer was cut off at max_tokens; no finding.",
-                    "evidence": [],
-                    "flags": ["truncated"],
-                }
+                parsed = _no_finding(
+                    dimension_id, "The answer was cut off at max_tokens; no finding."
+                )
+                flags.append("truncated")
             else:
-                parsed = _parse_verdict(reply.text, dimension_id)
-                model_answered = "parse_error" not in (parsed.get("flags") or [])
+                answer = _parse_verdict(reply.text, dimension_id)
+                model_answered = answer is not None
+                if answer is None:
+                    parsed = _no_finding(dimension_id, reply.text[:500])
+                    flags.append("parse_error")
+                else:
+                    parsed = answer
 
     raw_rating = str(parsed.get("verdict", parsed.get("rating", "")) or "")
-    flags = [str(f) for f in (parsed.get("flags") or [])]
-    if model_answered:
-        rating_flag = _rating_flag(raw_rating)
-        if rating_flag and rating_flag not in flags:
-            flags.append(rating_flag)
-    if failed_queries and "retrieval_error" not in flags:
+    model_flags = parsed.get("flags")
+    model_flags = [str(f) for f in model_flags] if isinstance(model_flags, list) else []
+    rating_flag = _rating_flag(raw_rating) if model_answered else None
+    if rating_flag:
+        flags.append(rating_flag)
+    if failed_queries:
         flags.append("retrieval_error")
-    if reply is not None and reply.fallback_used and "model_fallback" not in flags:
+    if reply is not None and reply.fallback_used:
         flags.append("model_fallback")
 
     citations, quote_check = (
         _check_quotes(parsed, retrieved_chunks) if model_answered else ([], None)
     )
-    if quote_check and quote_check["failed"] and "unverified_quote" not in flags:
+    if quote_check and quote_check["failed"]:
         flags.append("unverified_quote")
 
     verdict: VerdictCard = {
@@ -828,6 +823,7 @@ def analyze_dimension(
         "reasoning": parsed.get("reasoning", ""),
         "evidence_citations": citations,
         "flags": flags,
+        "model_flags": model_flags,
         "retrieval_attempts": retrieval_attempts,
         "raw_verdict": raw_rating,
         "details": parsed,

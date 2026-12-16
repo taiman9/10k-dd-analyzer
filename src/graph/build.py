@@ -90,6 +90,7 @@ def build_report(state: DDState) -> dict:
             v["dimension"]: v.get("served_model") for v in verdicts if v.get("served_model")
         },
         "flags": flags,
+        "model_flags": {v["dimension"]: v["model_flags"] for v in verdicts if v.get("model_flags")},
         "degraded_dimensions": degraded,
         "trustworthy": not degraded,
         "quote_checks": {

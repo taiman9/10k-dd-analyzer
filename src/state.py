@@ -54,7 +54,8 @@ class VerdictCard(TypedDict):
     confidence: float  # 0.0–1.0: mean similarity score of the top 3 retrieved chunks
     reasoning: str  # One-paragraph synthesis
     evidence_citations: list[EvidenceCitation]
-    flags: list[str]  # Model flags plus pipeline flags (degraded and diagnostic)
+    flags: list[str]  # Set by the pipeline only: degraded and diagnostic
+    model_flags: list[str]  # The model's own observations; never affect `trustworthy`
     retrieval_attempts: int  # 1 if first retrieval sufficient, 2 if retry triggered
     raw_verdict: NotRequired[str]  # the model's answer before coercion, e.g. "INCONCLUSIVE"
     details: NotRequired[dict]  # the model's full structured answer

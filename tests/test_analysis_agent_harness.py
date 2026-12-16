@@ -166,6 +166,16 @@ def _chunk(
     }
 
 
+# An evidence item that quotes the default `_chunk()` text.
+_CITED = {
+    "evidence_id": "E1",
+    "signal": "s",
+    "value": "v",
+    "source_passage": "some evidence",
+    "source_item": "Item 7",
+}
+
+
 def _analyze(dim, chunks=(), score: float = 0.0):
     return analysis_agent.analyze_dimension(
         dimension=dim,
@@ -300,7 +310,8 @@ def test_valid_json_response() -> None:
     assert len(fake.calls) == 1, "Evidence present: model should be called exactly once"
     assert verdict["rating"] == config.RATING_HIGH
     assert verdict["raw_verdict"] == "HIGH"
-    assert verdict["flags"] == ["negative_operating_cash_flow"]
+    assert verdict["model_flags"] == ["negative_operating_cash_flow"]
+    assert verdict["flags"] == []
     # The page and chunk come from the cited evidence block, not from the model.
     assert verdict["evidence_citations"] == [
         {
@@ -551,6 +562,20 @@ def test_unrecognized_answer_flagged() -> None:
     verdict = _answer("N/A")
     assert verdict["rating"] == config.RATING_MEDIUM
     assert "invalid_rating" in verdict["flags"]
+
+
+def test_model_flags_cannot_imitate_pipeline_flags() -> None:
+    """The model may write any string in `flags`, including a reserved name."""
+    from src.graph.build import summarize_flags
+
+    reserved = ["no_evidence", "parse_error", "unverified_quote"]
+    with patched_llm(lambda r: _payload("HIGH", evidence=[_CITED], flags=reserved)):
+        verdict = _analyze(_dimension(), chunks=[_chunk()])
+    assert verdict["flags"] == []
+    assert verdict["model_flags"] == reserved
+    # A model-written "parse_error" used to switch the quote check off as well.
+    assert verdict["quote_check"]["checked"] == 1
+    assert summarize_flags([verdict]) == ({}, {})
 
 
 def test_rating_synonym_not_flagged() -> None:
