@@ -28,7 +28,8 @@ Ingestion (Docling HybridChunker) → chunk → post-process
           → clear namespace → data/parsed/{stem}_processed.json → embed (local) → Pinecone
                                                                                   ↓
 LangGraph StateGraph:
-  Document Agent  → load rubric configs; fail fast if the index is missing or incomplete
+  Document Agent  → load rubric configs; fail fast if an API key is missing,
+                    or the index is missing or incomplete
   Retrieval Agent → per-query dense search, quota merge, top-8
                   → confidence retry (1x) → hard-floor gate
   Analysis Agent  → <evidence id="E1" …> blocks + rubric guidance

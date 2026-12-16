@@ -128,21 +128,30 @@ def validate_document_agent_run(company_name: str, filing_path: str) -> dict[str
 
 @contextlib.contextmanager
 def _index_count(count: int, chunks_on_file: int | None = None, namespace: str = "shop-20251231"):
-    """Stand in for the Pinecone stats call and the processed-chunk file.
+    """Stand in for the API keys, the Pinecone stats call and the processed-chunk file.
 
     `chunks_on_file=None` means the filing has no processed-chunk file.
     """
-    original = document_agent.namespace_vector_count, config.PARSED_DIR
+    original = (
+        document_agent.namespace_vector_count,
+        config.PARSED_DIR,
+        document_agent._check_settings,
+    )
     with tempfile.TemporaryDirectory() as tmp:
         if chunks_on_file is not None:
             chunk_file = Path(tmp) / f"{namespace}_processed.json"
             chunk_file.write_text(json.dumps([{}] * chunks_on_file), encoding="utf-8")
         document_agent.namespace_vector_count = lambda namespace: count
         config.PARSED_DIR = Path(tmp)
+        document_agent._check_settings = lambda: None
         try:
             yield
         finally:
-            document_agent.namespace_vector_count, config.PARSED_DIR = original
+            (
+                document_agent.namespace_vector_count,
+                config.PARSED_DIR,
+                document_agent._check_settings,
+            ) = original
 
 
 def main() -> int:
@@ -179,6 +188,28 @@ def test_load_dimensions_preserves_required_and_guidance_fields() -> None:
 
 def test_document_agent_initializes_state() -> None:
     validate_document_agent_run("Shopify", "data/filings/shop-20251231.pdf")
+
+
+@pytest.mark.parametrize(
+    ("model", "missing"),
+    [
+        ("gemini-3.8-flash", "GOOGLE_API_KEY"),
+        ("claude-sonnet-5-5", "ANTHROPIC_API_KEY"),
+        ("gemini-3.8-flash", "PINECONE_API_KEY"),
+    ],
+)
+def test_missing_key_stops_the_run_before_any_network_call(monkeypatch, model, missing) -> None:
+    def no_network(namespace):
+        raise AssertionError("Pinecone must not be called before the settings check")
+
+    monkeypatch.setattr(document_agent, "namespace_vector_count", no_network)
+    monkeypatch.setattr(config, "EMBEDDING_PROVIDER", "local")
+    monkeypatch.setattr(config, "LLM_MODEL", model)
+    for key in ("GOOGLE_API_KEY", "ANTHROPIC_API_KEY", "PINECONE_API_KEY"):
+        monkeypatch.setattr(config, key, "" if key == missing else "set")
+
+    with pytest.raises(RuntimeError, match=f"{missing} is not set"):
+        run(build_state("Shopify", "data/filings/shop-20251231.pdf"))
 
 
 def test_unindexed_filing_fails_before_any_dimension() -> None:

@@ -66,10 +66,12 @@ def _mocked(fail: bool = False):
         retrieval_agent.query_index,
         analysis_agent._call_model,
         document_agent._check_index,
+        document_agent._check_settings,
     )
     retrieval_agent.query_index = _mock_query_index
     analysis_agent._call_model = _failing_call_model if fail else _mock_call_model
     document_agent._check_index = lambda namespace: 352
+    document_agent._check_settings = lambda: None
     try:
         yield
     finally:
@@ -77,6 +79,7 @@ def _mocked(fail: bool = False):
             retrieval_agent.query_index,
             analysis_agent._call_model,
             document_agent._check_index,
+            document_agent._check_settings,
         ) = originals
 
 

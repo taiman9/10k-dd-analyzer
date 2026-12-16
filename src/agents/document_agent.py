@@ -184,6 +184,17 @@ def load_dimensions(dimensions_dir: Path | None = None) -> list[DimensionSpec]:
     return loaded
 
 
+def _check_settings() -> None:
+    """Fail before any work if a key or setting the run needs is missing.
+
+    Found later, a missing model key is caught per dimension and becomes four
+    `analysis_error` verdicts instead of one clear message.
+    """
+    errors = dict.fromkeys(config.validate_config() + config.validate_llm_config())
+    if errors:
+        raise RuntimeError("Cannot start the run: " + "; ".join(errors))
+
+
 def _check_index(namespace: str) -> int:
     """Return the namespace's vector count, failing unless the index is complete.
 
@@ -227,6 +238,7 @@ def run(state: DDState) -> DDState:
     if not filing_path:
         raise ValueError("DDState.filing_path is required")
 
+    _check_settings()
     dimensions = load_dimensions()
     namespace = Path(filing_path).stem
     indexed_chunk_count = _check_index(namespace)

@@ -53,7 +53,7 @@ def _get_local_embedder():
         except Exception as e:  # pragma: no cover
             raise RuntimeError(
                 "sentence-transformers is not installed. "
-                "Install dependencies (pip install -r requirements.txt) "
+                "Install dependencies (uv sync --extra cu128, or --extra cpu) "
                 "or set EMBEDDING_PROVIDER=google."
             ) from e
         embedder = SentenceTransformer(config.LOCAL_EMBEDDING_MODEL)

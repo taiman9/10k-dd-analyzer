@@ -183,6 +183,8 @@ def validate_llm_config() -> list[str]:
         errors.append(f"LLM_MODEL={LLM_MODEL!r} must be a gemini-* or claude-* model")
     if provider == "google" and not GOOGLE_API_KEY:
         errors.append("GOOGLE_API_KEY is not set. Get one at https://aistudio.google.com/apikey")
+    if provider == "anthropic" and not ANTHROPIC_API_KEY:
+        errors.append("ANTHROPIC_API_KEY is not set. Get one at https://console.anthropic.com/")
     if provider == "anthropic" and LLM_EFFORT not in {"low", "medium", "high", "xhigh", "max"}:
         errors.append(f"LLM_EFFORT={LLM_EFFORT!r} must be low|medium|high|xhigh|max")
     return errors
