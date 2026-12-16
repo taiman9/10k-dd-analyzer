@@ -134,13 +134,18 @@ def find_item3(text: str) -> Section | None:
 
 def find_contingencies_note(text: str) -> Section | None:
     """Commitments and Contingencies note: its numbered heading up to the next
-    note's heading (number + 1), or Item 9 if it is the last note."""
+    note's heading (number + 1), or Item 9 if it is the last note.
+
+    A heading's separator is followed by a title, so a wrapped line of note 13
+    that starts "14.5 million" or "14-day" does not end the note."""
     starts = list(_CONTINGENCIES.finditer(text))
     if not starts:
         return None
     start = starts[-1]
     number = int(start.group(1))
-    next_note = re.compile(rf"^[ \t]*(?:note\s+)?{number + 1}[ \t]*[.:—–-]+[ \t]*\S", re.I | re.M)
+    next_note = re.compile(
+        rf"^[ \t]*(?:note\s+)?{number + 1}(?!-[^\W\d_])[ \t]*[.:—–-]+[ \t]*[^\W\d_]", re.I | re.M
+    )
     end = next_note.search(text, start.end()) or _ITEM9.search(text, start.end())
     if end is None:
         return None

@@ -58,6 +58,26 @@ def test_contingencies_note_stops_at_next_note_number() -> None:
     assert "Related Parties" not in section.text
 
 
+@pytest.mark.parametrize("line", ["14.5 million of claims.", "14-day notice.", "14. 2 of 3 cases."])
+def test_contingencies_note_not_cut_short_by_a_wrapped_number(line: str) -> None:
+    text = _joined(
+        f"13. Commitments and Contingencies\nWe accrued\n{line}\nMore.\n14. Leases\nRent."
+    )
+    section = ws.find_contingencies_note(text)
+    assert section is not None
+    assert section.text.endswith("More.")
+
+
+@pytest.mark.parametrize(
+    "heading", ["14. Leases", "NOTE 14 — LEASES", "14 - Leases", "Note 14: Leases"]
+)
+def test_contingencies_note_ends_at_any_heading_style(heading: str) -> None:
+    text = _joined(f"13. Commitments and Contingencies\nBody.\n{heading}\nRent.\nItem 9. Changes")
+    section = ws.find_contingencies_note(text)
+    assert section is not None
+    assert section.text.endswith("Body.")
+
+
 def test_contingencies_note_em_dash_heading_and_item9_fallback() -> None:
     text = _joined(
         "NOTE 21 — COMMITMENTS AND CONTINGENCIES\nLast note.\nITEM 9. CHANGES IN AND DISAGREEMENTS"
