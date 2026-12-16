@@ -813,6 +813,10 @@ def analyze_dimension(
     citations, quote_check = (
         _check_quotes(parsed, retrieved_chunks) if model_answered else ([], None)
     )
+    # INCONCLUSIVE and unusable ratings are flagged already, and the first may
+    # rightly have nothing to quote.
+    if model_answered and not rating_flag and not any(c["text"].strip() for c in citations):
+        flags.append("no_citations")
     if quote_check and quote_check["failed"]:
         flags.append("unverified_quote")
 

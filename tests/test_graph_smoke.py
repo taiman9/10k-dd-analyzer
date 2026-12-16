@@ -45,7 +45,10 @@ def _mock_query_index(
 
 def _mock_call_model(system_prompt, user_prompt, output_schema, dimension_id):
     return analysis_agent.ModelReply(
-        text='{"verdict": "LOW", "reasoning": "mock", "evidence": [], "flags": []}',
+        text=(
+            '{"verdict": "LOW", "reasoning": "mock", "flags": [], '
+            '"evidence": [{"evidence_id": "E1", "source_passage": "mock evidence text"}]}'
+        ),
         stop_reason="end_turn",
         model="mock-model",
         usage={"input_tokens": 10, "output_tokens": 5},

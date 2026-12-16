@@ -27,9 +27,9 @@ _log = logging.getLogger(__name__)
 
 
 # Flags that mean the verdict cannot be relied on: the model was never
-# consulted, its answer could not be used, it reported that the evidence the
-# rubric requires was not retrieved, or part of the search for evidence failed.
-# A rating carrying one of these must never be read as a finding.
+# consulted, its answer could not be used or quoted no evidence, it reported
+# that the evidence the rubric requires was not retrieved, or part of the search
+# for evidence failed.  A rating carrying one of these must never be read as a finding.
 DEGRADED_FLAGS = frozenset(
     {
         "no_evidence",
@@ -38,6 +38,7 @@ DEGRADED_FLAGS = frozenset(
         "analysis_error",
         "inconclusive",
         "invalid_rating",
+        "no_citations",  # a rating with no quoted evidence behind it
         "refusal",  # the model declined the request
         "truncated",  # the answer was cut off at max_tokens
     }

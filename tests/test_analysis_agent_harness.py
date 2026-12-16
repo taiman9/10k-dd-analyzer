@@ -539,8 +539,8 @@ def test_fallback_model_recorded() -> None:
 # ---------------------------------------------------------------------------
 
 
-def _answer(verdict: str):
-    with patched_llm(lambda r: _payload(verdict)):
+def _answer(verdict: str, evidence=(_CITED,)):
+    with patched_llm(lambda r: _payload(verdict, evidence=evidence)):
         return _analyze(_dimension(), chunks=[_chunk()])
 
 
@@ -562,6 +562,20 @@ def test_unrecognized_answer_flagged() -> None:
     verdict = _answer("N/A")
     assert verdict["rating"] == config.RATING_MEDIUM
     assert "invalid_rating" in verdict["flags"]
+
+
+@pytest.mark.parametrize("evidence", [(), ({**_CITED, "source_passage": " "},)])
+def test_rating_without_a_quoted_passage_is_degraded(evidence) -> None:
+    from src.graph.build import summarize_flags
+
+    verdict = _answer("LOW", evidence=evidence)
+    assert verdict["flags"] == ["no_citations"]
+    _, degraded = summarize_flags([verdict])
+    assert degraded == {"test_dimension": ["no_citations"]}
+
+
+def test_inconclusive_needs_no_citation() -> None:
+    assert _answer("INCONCLUSIVE", evidence=())["flags"] == ["inconclusive"]
 
 
 def test_model_flags_cannot_imitate_pipeline_flags() -> None:
