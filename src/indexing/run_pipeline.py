@@ -2,9 +2,20 @@
 End-to-end indexing pipeline runner.
 
 Runs, per filing:
-  parser.py (Docling) -> chunker.py (HybridChunker) -> post_process.py -> pinecone_ops.py
+  parser.py (Docling) -> chunker.py (HybridChunker) -> post_process.py
+  -> data/parsed/{stem}_processed.json -> pinecone_ops.py
 
-Runs fully in-memory and only writes per-run JSONL status logs.
+The processed-chunk file is the exact list that is upserted: chunk i in it is
+vector `{stem}_chunk_{i}`.  Anything that needs a chunk's text by ID (quote
+checks, golden chunks) reads that file, so it must always describe the index.
+
+Every run starts from the beginning: it clears the namespace, saves the chunk
+file, upserts, then checks the vector count.  The file is saved only after the
+clear succeeds, so a failed clear leaves the old index and its file matching,
+and a failed upsert leaves fewer vectors than the file lists, which the
+Document Agent refuses to analyze.  Success or failure is recorded in a per-run
+JSONL log under logs/, and the command exits non-zero unless every filing was
+indexed completely.
 """
 
 from __future__ import annotations
@@ -22,7 +33,11 @@ sys.path.append(str(Path(__file__).parent.parent.parent))
 from src import config  # noqa: E402
 from src.indexing.chunker import chunk_document  # noqa: E402
 from src.indexing.parser import parse_pdf  # noqa: E402
-from src.indexing.pinecone_ops import upsert_chunks  # noqa: E402
+from src.indexing.pinecone_ops import (  # noqa: E402
+    clear_namespace,
+    upsert_chunks,
+    wait_for_vector_count,
+)
 from src.indexing.post_process import post_process  # noqa: E402
 
 _log = logging.getLogger(__name__)
@@ -38,6 +53,8 @@ def _new_run_record(source_document: str, pdf_path: Path) -> dict:
         "status": "unknown",
         "upserted": 0,
         "processed_chunks": 0,
+        "index_vector_count": None,
+        "processed_path": None,
         "failed_step": None,
         "error": None,
         "error_type": None,
@@ -106,6 +123,21 @@ def _append_run_log_record(log_path: Path, record: dict) -> None:
         f.write(json.dumps(record, ensure_ascii=False) + "\n")
 
 
+def processed_chunks_path(source_document: str) -> Path:
+    """Where the chunks indexed for a filing are kept."""
+    return config.PARSED_DIR / f"{source_document}_processed.json"
+
+
+def _persist_processed_chunks(chunks: list[dict], source_document: str) -> Path:
+    """Write the chunk list about to be upserted, atomically."""
+    out_path = processed_chunks_path(source_document)
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    tmp_path = out_path.with_suffix(".json.tmp")
+    tmp_path.write_text(json.dumps(chunks, ensure_ascii=False, indent=2), encoding="utf-8")
+    tmp_path.replace(out_path)
+    return out_path
+
+
 def _validate_chunks(chunks: list[dict], source_document: str, stage: str) -> None:
     """Validate minimal chunk schema before downstream processing/upsert."""
     for idx, chunk in enumerate(chunks):
@@ -150,6 +182,12 @@ def run_for_filing(
         processed = post_process(raw_chunks, min_chars=min_chars)
         processed_count = len(processed)
 
+        step_name = "clear_namespace"
+        clear_namespace(namespace)
+
+        step_name = "persist"
+        rec["processed_path"] = str(_persist_processed_chunks(processed, source_document))
+
         step_name = "upsert"
         _log.info(
             "Upserting %s (%s chunks) to namespace '%s'",
@@ -173,6 +211,21 @@ def run_for_filing(
             upserted=upserted,
             processed_chunks=processed_count,
         )
+
+        # The upsert acknowledgement counts what was sent; the index count is
+        # what retrieval will actually search.
+        step_name = "verify"
+        index_count = wait_for_vector_count(namespace, processed_count)
+        rec["index_vector_count"] = index_count
+        if index_count != processed_count:
+            rec["status"] = "mismatch"
+            _log.warning(
+                "%s: namespace '%s' holds %s vectors, expected %s",
+                source_document,
+                namespace,
+                index_count,
+                processed_count,
+            )
         return rec
     except Exception as e:
         rec["status"] = "failed"
@@ -197,14 +250,14 @@ def run_all_filings(
     *,
     min_chars: int = config.SHORT_CHUNK_MIN_CHARS,
     run_log_path: Path | None = None,
-) -> dict[str, int]:
-    """Run pipeline for every PDF in filings_dir. Returns per-filing upsert counts."""
+) -> list[dict]:
+    """Run pipeline for every PDF in filings_dir. Returns one run record per filing."""
     pdfs = sorted(filings_dir.glob("*.pdf"))
     if not pdfs:
         _log.error("No PDF files found in %s", filings_dir)
-        return {}
+        return []
 
-    results: dict[str, int] = {}
+    records: list[dict] = []
     if run_log_path is None:
         run_log_path = _create_run_log_file()
     for pdf in pdfs:
@@ -217,16 +270,13 @@ def run_all_filings(
 
         # Persist this filing's record before moving to the next file.
         _append_run_log_record(run_log_path, rec)
+        records.append(rec)
 
-        if rec["status"] == "failed":
-            results[source_document] = 0
-        else:
-            results[source_document] = int(rec["upserted"])
-
-    return results
+    return records
 
 
-if __name__ == "__main__":
+def main() -> int:
+    """Index one filing, or all of them.  Returns 1 unless every filing succeeded."""
     import argparse
 
     logging.basicConfig(level=logging.INFO, format="%(levelname)s | %(name)s | %(message)s")
@@ -243,10 +293,7 @@ if __name__ == "__main__":
         "--min-chars",
         type=int,
         default=config.SHORT_CHUNK_MIN_CHARS,
-        help=(
-            "Short-chunk merge threshold "
-            f"(default: {config.SHORT_CHUNK_MIN_CHARS})."
-        ),
+        help=(f"Short-chunk merge threshold (default: {config.SHORT_CHUNK_MIN_CHARS})."),
     )
     args = parser.parse_args()
 
@@ -255,7 +302,7 @@ if __name__ == "__main__":
         print("Config validation failed:")
         for error in errors:
             print(f"  - {error}")
-        raise SystemExit(1)
+        return 1
 
     if args.input_file:
         pdf_path = Path(args.input_file)
@@ -265,15 +312,26 @@ if __name__ == "__main__":
             min_chars=args.min_chars,
         )
         _append_run_log_record(run_log_path, rec)
-
-        if rec["status"] == "failed":
-            raise SystemExit(1)
+        records = [rec]
     else:
         run_log_path = _create_run_log_file()
-        results = run_all_filings(
+        records = run_all_filings(
             config.FILINGS_DIR,
             min_chars=args.min_chars,
             run_log_path=run_log_path,
         )
-        total = sum(results.values())
-        _log.info("Done: %s filings, %s total chunks upserted", len(results), total)
+        total = sum(rec["upserted"] for rec in records)
+        _log.info("Done: %s filings, %s total chunks upserted", len(records), total)
+
+    incomplete = [rec for rec in records if rec["status"] != "success"]
+    for rec in incomplete:
+        _log.error(
+            "%s was not indexed completely (status: %s). Run the command again for this filing.",
+            rec["source_document"],
+            rec["status"],
+        )
+    return 1 if incomplete else 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
