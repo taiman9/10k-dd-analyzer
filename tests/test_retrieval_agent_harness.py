@@ -263,6 +263,66 @@ def test_audit_accumulates_across_dimensions() -> None:
 
 
 # ---------------------------------------------------------------------------
+# Test 7: a failed search is reported as a failure, not as "nothing found"
+# ---------------------------------------------------------------------------
+
+
+def _failing_for(failing_queries, score: float = 0.85):
+    """A mock whose search raises for the given queries and works for the rest."""
+    working = _make_mock(score=score)
+
+    def mock_query_index(query, top_k=None, section_types=None, namespace=""):
+        if query in failing_queries:
+            raise ConnectionError("pinecone unreachable")
+        return working(query, top_k, section_types, namespace)
+
+    return mock_query_index
+
+
+def test_one_failed_query_is_recorded_and_warned() -> None:
+    state = build_state()
+    dim = state["dimensions"][0]
+    bad = dim["retrieval_queries"][0]
+
+    with patched_query_index(_failing_for({bad})):
+        state = retrieval_agent.run(state)
+
+    audit = state["_retrieval_audit"]
+    assert len(state["_retrieved_chunks"]) > 0, "The other queries still supply evidence"
+    assert audit["outcome"] == "ok"
+    assert audit["failed_queries"] == [bad]
+    assert audit["per_query"][bad]["error"] == "ConnectionError: pinecone unreachable"
+    others = [s for q, s in audit["per_query"].items() if q != bad]
+    assert others and all("error" not in s for s in others)
+    assert any("pinecone unreachable" in w for w in state["_warnings"])
+
+
+def test_all_queries_failing_does_not_blame_the_namespace() -> None:
+    state = build_state()
+    queries = state["dimensions"][0]["retrieval_queries"]
+
+    with patched_query_index(_failing_for(set(queries))):
+        state = retrieval_agent.run(state)
+
+    assert state["_retrieved_chunks"] == []
+    assert state["_retrieval_audit"]["outcome"] == "retrieval_error"
+    assert state["_retrieval_audit"]["failed_queries"] == queries
+    assert any("searches failed" in w for w in state["_warnings"])
+    assert not any("Zero results" in w for w in state["_warnings"])
+
+
+def test_failed_alternate_query_is_recorded() -> None:
+    state = build_state()
+    alternates = state["dimensions"][0]["alternate_queries"]
+
+    with patched_query_index(_failing_for({alternates[0]}, score=0.50)):
+        state = retrieval_agent.run(state)
+
+    assert state["_retrieval_attempts"] == 2, "Low scores should trigger the alternate queries"
+    assert state["_retrieval_audit"]["failed_queries"] == [alternates[0]]
+
+
+# ---------------------------------------------------------------------------
 # Runner
 # ---------------------------------------------------------------------------
 
@@ -275,6 +335,9 @@ def main() -> int:
         test_ok_no_retry,
         test_per_dimension_confidence_floor,
         test_audit_accumulates_across_dimensions,
+        test_one_failed_query_is_recorded_and_warned,
+        test_all_queries_failing_does_not_blame_the_namespace,
+        test_failed_alternate_query_is_recorded,
     ]
     print("=== Retrieval Agent Harness ===")
     failed = 0

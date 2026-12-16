@@ -16,7 +16,7 @@ import logging
 import re
 import time
 import unicodedata
-from collections.abc import Callable
+from collections.abc import Callable, Sequence
 from dataclasses import dataclass, field
 from typing import Any
 
@@ -713,6 +713,7 @@ def analyze_dimension(
     retrieved_chunks: list[dict],
     retrieval_score: float,
     retrieval_attempts: int,
+    failed_queries: Sequence[str] = (),
 ) -> VerdictCard:
     """
     Runs the Analysis Agent for a single dimension.
@@ -723,6 +724,8 @@ def analyze_dimension(
         retrieved_chunks: Evidence chunks from Retrieval Agent.
         retrieval_score: Mean similarity score of the top 3 retrieved chunks.
         retrieval_attempts: Number of retrieval passes made.
+        failed_queries: Retrieval queries whose search failed.  The model may
+            then never have seen the passage that decides the rating.
 
     Returns:
         VerdictCard with structured verdict.
@@ -803,6 +806,8 @@ def analyze_dimension(
         rating_flag = _rating_flag(raw_rating)
         if rating_flag and rating_flag not in flags:
             flags.append(rating_flag)
+    if failed_queries and "retrieval_error" not in flags:
+        flags.append("retrieval_error")
     if reply is not None and reply.fallback_used and "model_fallback" not in flags:
         flags.append("model_fallback")
 
@@ -858,6 +863,7 @@ def run(state: DDState) -> DDState:
     retrieved_chunks = state.pop("_retrieved_chunks", [])
     retrieval_score = state.pop("_retrieval_score", 0.0)
     retrieval_attempts_count = state.pop("_retrieval_attempts", 1)
+    audit = (state.get("_retrieval_audits") or {}).get(dimension["dimension_id"], {})
 
     # Run analysis
     verdict = analyze_dimension(
@@ -866,6 +872,7 @@ def run(state: DDState) -> DDState:
         retrieved_chunks=retrieved_chunks,
         retrieval_score=retrieval_score,
         retrieval_attempts=retrieval_attempts_count,
+        failed_queries=audit.get("failed_queries", []),
     )
 
     # Accumulate in state

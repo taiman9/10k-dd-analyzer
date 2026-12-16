@@ -164,6 +164,30 @@ def validate_degraded_run() -> dict[str, Any]:
     return final_state
 
 
+def test_failed_search_makes_only_its_dimension_untrustworthy() -> None:
+    """One query of one dimension fails; the model still answers from the rest."""
+    from src.agents.document_agent import load_dimensions
+
+    dimension = load_dimensions()[1]
+    bad_query = dimension["retrieval_queries"][0]
+
+    def flaky_query_index(query, top_k=None, section_types=None, namespace=""):
+        if query == bad_query:
+            raise ConnectionError("pinecone unreachable")
+        return _mock_query_index(query, top_k, section_types, namespace)
+
+    with _mocked():
+        retrieval_agent.query_index = flaky_query_index
+        final_state = build_graph().invoke(
+            _new_state("Shopify", "data/filings/shop-20251231.pdf"), config={"recursion_limit": 50}
+        )
+
+    report = final_state["report"]
+    assert report["degraded_dimensions"] == {dimension["dimension_id"]: ["retrieval_error"]}
+    assert report["trustworthy"] is False
+    assert any("pinecone unreachable" in w for w in report["warnings"])
+
+
 def main() -> int:
     validate_graph_run()
     validate_degraded_run()

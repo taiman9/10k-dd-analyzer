@@ -26,13 +26,14 @@ from src.state import DDState
 _log = logging.getLogger(__name__)
 
 
-# Flags that mean the verdict is not a finding: the model was never consulted,
-# its answer could not be used, or it reported that the evidence the rubric
-# requires was not retrieved.  A rating carrying one of these must never be
-# read as analysis.
+# Flags that mean the verdict cannot be relied on: the model was never
+# consulted, its answer could not be used, it reported that the evidence the
+# rubric requires was not retrieved, or part of the search for evidence failed.
+# A rating carrying one of these must never be read as a finding.
 DEGRADED_FLAGS = frozenset(
     {
         "no_evidence",
+        "retrieval_error",  # a search query failed, so evidence may be missing
         "parse_error",
         "analysis_error",
         "inconclusive",
@@ -65,7 +66,7 @@ def build_report(state: DDState) -> dict:
 
     if degraded:
         _log.warning(
-            "%d of %d dimensions produced a degraded verdict (no model finding): %s",
+            "%d of %d dimensions produced a degraded verdict (not a reliable finding): %s",
             len(degraded),
             len(verdicts),
             degraded,

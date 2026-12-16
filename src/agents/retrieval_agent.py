@@ -24,6 +24,9 @@ _log = logging.getLogger(__name__)
 # ranking just outside top_k for a single query are not silently dropped.
 _PER_QUERY_FETCH_MULTIPLIER = 2
 
+# Pinecone errors can include the whole HTTP response; the audit keeps the start.
+_MAX_ERROR_CHARS = 300
+
 
 def _warn(state: DDState, message: str) -> None:
     warnings = state.get("_warnings")
@@ -32,6 +35,16 @@ def _warn(state: DDState, message: str) -> None:
         state["_warnings"] = warnings
     warnings.append(message)
     _log.warning(message)
+
+
+def _warn_failed_queries(
+    state: DDState, dimension_id: str, failed: list[str], per_query_stats: dict[str, dict]
+) -> None:
+    _warn(
+        state,
+        f"{len(failed)} of {len(per_query_stats)} searches failed for {dimension_id}, so its "
+        f"evidence may be incomplete. First error: {per_query_stats[failed[0]]['error']}",
+    )
 
 
 def _set_audit(state: DDState, dimension_id: str, audit: dict) -> None:
@@ -62,6 +75,11 @@ def _retrieved_summary(chunks: list[dict]) -> list[dict]:
         }
         for rank, c in enumerate(chunks, 1)
     ]
+
+
+def _failed_queries(per_query_stats: dict[str, dict]) -> list[str]:
+    """Queries whose search raised, as opposed to finding nothing."""
+    return [query for query, stats in per_query_stats.items() if "error" in stats]
 
 
 def _chunk_key(chunk: dict) -> str:
@@ -169,7 +187,9 @@ def retrieve_evidence(
         top_k: Total number of chunks to return.
 
     Returns:
-        Tuple of (final_chunks, confidence_score, per_query_stats).
+        Tuple of (final_chunks, confidence_score, per_query_stats).  A query
+        whose search failed carries an "error" in its stats: its count of 0
+        means "not searched", not "nothing found".
     """
     if top_k is None:
         top_k = config.RETRIEVAL_TOP_K
@@ -199,7 +219,12 @@ def retrieve_evidence(
             query_results.append((query, results))
         except Exception as e:
             _log.warning("Retrieval query failed for '%s': %s", query, e)
-            per_query_stats[query] = {"count": 0, "max": 0.0, "mean": 0.0}
+            per_query_stats[query] = {
+                "count": 0,
+                "max": 0.0,
+                "mean": 0.0,
+                "error": f"{type(e).__name__}: {e}"[:_MAX_ERROR_CHARS],
+            }
             query_results.append((query, []))
 
     final = _merge_with_quota(query_results, top_k=top_k, per_query_k=per_query_k)
@@ -250,16 +275,22 @@ def run(state: DDState) -> DDState:
     attempts = 1
     merged_query_stats = dict(primary_stats)
     retry_score = confidence_score
+    failed = _failed_queries(primary_stats)
+    if failed:
+        _warn_failed_queries(state, dimension["dimension_id"], failed, primary_stats)
 
     # Zero results is a fundamentally different failure from low scores:
-    # it means a namespace mismatch or a total vocabulary miss, and alternate
-    # queries will not fix it.  Warn loudly and skip the LLM call.
+    # either every search failed (warned above), or there is a namespace
+    # mismatch or a total vocabulary miss, and alternate queries will not fix
+    # it.  Warn loudly and skip the LLM call.
     if not results:
-        _warn(
-            state,
-            f"Zero results for {dimension['dimension_id']} in namespace '{filing_stem}'. "
-            "Verify the filing was indexed and filing_path stem matches the Pinecone namespace.",
-        )
+        all_failed = len(failed) == len(primary_stats)
+        if not all_failed:
+            _warn(
+                state,
+                f"Zero results for {dimension['dimension_id']} in namespace '{filing_stem}'. "
+                "Verify the filing was indexed and filing_path stem matches the Pinecone namespace.",
+            )
         state["_retrieved_chunks"] = []
         state["_retrieval_score"] = 0.0
         state["_retrieval_attempts"] = attempts
@@ -269,7 +300,8 @@ def run(state: DDState) -> DDState:
             {
                 "per_query": merged_query_stats,
                 "confidence": {"score": 0.0, "max": 0.0},
-                "outcome": "zero_results",
+                "outcome": "retrieval_error" if all_failed else "zero_results",
+                "failed_queries": failed,
             },
         )
         return state
@@ -296,6 +328,10 @@ def run(state: DDState) -> DDState:
         results = _merge_results_keep_best(results + alt_results, config.RETRIEVAL_TOP_K)
         attempts = 2
         merged_query_stats.update(alt_stats)
+        alt_failed = _failed_queries(alt_stats)
+        if alt_failed:
+            _warn_failed_queries(state, dimension["dimension_id"], alt_failed, alt_stats)
+            failed = failed + alt_failed
         top_scores = [r.get("score", 0.0) for r in results[:3]]
         retry_score = statistics.mean(top_scores) if top_scores else alt_confidence
 
@@ -321,6 +357,7 @@ def run(state: DDState) -> DDState:
                 "per_query": merged_query_stats,
                 "confidence": {"score": retry_score, "max": max_score},
                 "outcome": "hard_floor_not_met",
+                "failed_queries": failed,
             },
         )
         return state
@@ -339,6 +376,7 @@ def run(state: DDState) -> DDState:
             "per_query": merged_query_stats,
             "confidence": {"score": retry_score, "max": max_score},
             "outcome": "ok",
+            "failed_queries": failed,
             "retrieved": _retrieved_summary(results),
         },
     )
