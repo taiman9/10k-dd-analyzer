@@ -27,6 +27,7 @@ if str(PROJECT_ROOT) not in sys.path:
 
 import anthropic
 import httpx2
+import pytest
 
 from src import config
 from src.agents import analysis_agent, document_agent
@@ -448,6 +449,28 @@ def test_quote_match_tolerates_typography_and_elision() -> None:
         verdict = _analyze(_dimension(), chunks=chunks)
     assert verdict["evidence_citations"][0]["verified"] is True
     assert "unverified_quote" not in verdict["flags"]
+
+
+@pytest.mark.parametrize(
+    ("quote", "text", "expected"),
+    [
+        # A short word between ellipses is checked like any other.
+        ("ICFR was ... not ... effective", "ICFR was effective.", False),
+        ("ICFR was ... not ... effective", "ICFR was, we found, not at all effective.", True),
+        # Fragments must appear in the quoted order.
+        ("not ... was effective", "ICFR was effective, and it was not audited.", False),
+        # Whole words only.
+        ("effective", "ICFR was ineffective.", False),
+        ("ICFR ... not ... effective", "ICFR notes say it was effective.", False),
+        # Figures, symbols and stray punctuation around an ellipsis.
+        ("net loss of $1.2", "a net loss of $1.25 billion", False),
+        ("$1.2 billion ... 2023 ... .", "a loss of $1.2 billion in fiscal 2023", True),
+        ("...", "anything", False),
+    ],
+)
+def test_every_quote_fragment_is_checked(quote: str, text: str, expected: bool) -> None:
+    normalized = analysis_agent._normalize_for_match(text)
+    assert analysis_agent._quote_in(quote, normalized) is expected
 
 
 # ---------------------------------------------------------------------------

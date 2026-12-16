@@ -605,8 +605,7 @@ _QUOTE_TRANSLATION = str.maketrans(
     }
 )
 _ELLIPSIS = re.compile(r"\s*(?:\[(?:\.\.\.|\u2026)\]|\.\.\.|\u2026)\s*")
-# Fragments shorter than this between ellipses carry too little to verify.
-_MIN_FRAGMENT_CHARS = 12
+_WORD_CHAR = re.compile(r"\w")
 
 
 def _normalize_for_match(text: str) -> str:
@@ -614,25 +613,30 @@ def _normalize_for_match(text: str) -> str:
     return " ".join(text.split()).casefold()
 
 
+def _whole_words(fragment: str) -> re.Pattern[str]:
+    """Match the fragment only where it does not start or end inside a word,
+    so "effective" is not found in "ineffective"."""
+    before = r"(?<!\w)" if _WORD_CHAR.match(fragment[0]) else ""
+    after = r"(?!\w)" if _WORD_CHAR.match(fragment[-1]) else ""
+    return re.compile(before + re.escape(fragment) + after)
+
+
 def _quote_in(quote: str, haystack_normalized: str) -> bool:
     """True when the quote appears in the text, ignoring whitespace, case and
     typographic quote/dash variants.  An elided quote ("A ... B") must have
-    each fragment present, in order."""
+    every fragment present, in order, as whole words.  No fragment is too short
+    to check: the "not" in "was ... not ... effective" decides the meaning."""
     fragments = [_normalize_for_match(f).strip(" \"'") for f in _ELLIPSIS.split(str(quote))]
-    fragments = [f for f in fragments if f]
+    fragments = [f for f in fragments if _WORD_CHAR.search(f)]  # drop stray punctuation
     if not fragments:
         return False
     position = 0
-    checked_any = False
     for fragment in fragments:
-        if len(fragment) < _MIN_FRAGMENT_CHARS and len(fragments) > 1:
-            continue
-        found = haystack_normalized.find(fragment, position)
-        if found < 0:
+        found = _whole_words(fragment).search(haystack_normalized, position)
+        if found is None:
             return False
-        position = found + len(fragment)
-        checked_any = True
-    return checked_any
+        position = found.end()
+    return True
 
 
 def _parse_evidence_id(value: Any, n_chunks: int) -> int | None:
