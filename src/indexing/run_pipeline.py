@@ -8,8 +8,14 @@ Runs, per filing:
 The processed-chunk file is the exact list that is upserted: chunk i in it is
 vector `{stem}_chunk_{i}`.  Anything that needs a chunk's text by ID (quote
 checks, golden chunks) reads that file, so it must always describe the index.
-The namespace is cleared before upserting and the vector count is checked
-after.  A per-run JSONL status log is written under logs/.
+
+Every run starts from the beginning: it clears the namespace, saves the chunk
+file, upserts, then checks the vector count.  The file is saved only after the
+clear succeeds, so a failed clear leaves the old index and its file matching,
+and a failed upsert leaves fewer vectors than the file lists, which the
+Document Agent refuses to analyze.  Success or failure is recorded in a per-run
+JSONL log under logs/, and the command exits non-zero unless every filing was
+indexed completely.
 """
 
 from __future__ import annotations
@@ -176,11 +182,11 @@ def run_for_filing(
         processed = post_process(raw_chunks, min_chars=min_chars)
         processed_count = len(processed)
 
-        step_name = "persist"
-        rec["processed_path"] = str(_persist_processed_chunks(processed, source_document))
-
         step_name = "clear_namespace"
         clear_namespace(namespace)
+
+        step_name = "persist"
+        rec["processed_path"] = str(_persist_processed_chunks(processed, source_document))
 
         step_name = "upsert"
         _log.info(
@@ -244,14 +250,14 @@ def run_all_filings(
     *,
     min_chars: int = config.SHORT_CHUNK_MIN_CHARS,
     run_log_path: Path | None = None,
-) -> dict[str, int]:
-    """Run pipeline for every PDF in filings_dir. Returns per-filing upsert counts."""
+) -> list[dict]:
+    """Run pipeline for every PDF in filings_dir. Returns one run record per filing."""
     pdfs = sorted(filings_dir.glob("*.pdf"))
     if not pdfs:
         _log.error("No PDF files found in %s", filings_dir)
-        return {}
+        return []
 
-    results: dict[str, int] = {}
+    records: list[dict] = []
     if run_log_path is None:
         run_log_path = _create_run_log_file()
     for pdf in pdfs:
@@ -264,16 +270,13 @@ def run_all_filings(
 
         # Persist this filing's record before moving to the next file.
         _append_run_log_record(run_log_path, rec)
+        records.append(rec)
 
-        if rec["status"] == "failed":
-            results[source_document] = 0
-        else:
-            results[source_document] = int(rec["upserted"])
-
-    return results
+    return records
 
 
-if __name__ == "__main__":
+def main() -> int:
+    """Index one filing, or all of them.  Returns 1 unless every filing succeeded."""
     import argparse
 
     logging.basicConfig(level=logging.INFO, format="%(levelname)s | %(name)s | %(message)s")
@@ -299,7 +302,7 @@ if __name__ == "__main__":
         print("Config validation failed:")
         for error in errors:
             print(f"  - {error}")
-        raise SystemExit(1)
+        return 1
 
     if args.input_file:
         pdf_path = Path(args.input_file)
@@ -309,15 +312,26 @@ if __name__ == "__main__":
             min_chars=args.min_chars,
         )
         _append_run_log_record(run_log_path, rec)
-
-        if rec["status"] == "failed":
-            raise SystemExit(1)
+        records = [rec]
     else:
         run_log_path = _create_run_log_file()
-        results = run_all_filings(
+        records = run_all_filings(
             config.FILINGS_DIR,
             min_chars=args.min_chars,
             run_log_path=run_log_path,
         )
-        total = sum(results.values())
-        _log.info("Done: %s filings, %s total chunks upserted", len(results), total)
+        total = sum(rec["upserted"] for rec in records)
+        _log.info("Done: %s filings, %s total chunks upserted", len(records), total)
+
+    incomplete = [rec for rec in records if rec["status"] != "success"]
+    for rec in incomplete:
+        _log.error(
+            "%s was not indexed completely (status: %s). Run the command again for this filing.",
+            rec["source_document"],
+            rec["status"],
+        )
+    return 1 if incomplete else 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

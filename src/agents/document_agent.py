@@ -5,9 +5,10 @@ Responsibilities:
   1. Initialize DDState for an analysis run
   2. Load dimension specs from data/dimensions in configured order
   3. Validate minimum schema for each dimension config
-  4. Confirm the filing is indexed: its Pinecone namespace (the filing stem)
-     must hold vectors, so a missing index fails here instead of producing
-     one zero-results verdict per dimension
+  4. Confirm the filing is fully indexed: its Pinecone namespace (the filing
+     stem) must hold one vector per chunk in the processed-chunk file, so a
+     missing or half-finished index fails here instead of producing verdicts
+     from part of the filing
 """
 
 from __future__ import annotations
@@ -184,31 +185,32 @@ def load_dimensions(dimensions_dir: Path | None = None) -> list[DimensionSpec]:
 
 
 def _check_index(namespace: str) -> int:
-    """Return the namespace's vector count, failing if the filing is not indexed.
+    """Return the namespace's vector count, failing unless the index is complete.
 
-    A count that differs from the filing's processed-chunk file is logged, not
-    fatal: retrieval still works, but chunk IDs no longer map to that file.
+    Complete means one vector per chunk in the filing's processed-chunk file.
+    A failed indexing run leaves fewer, and retrieval over those would return
+    verdicts that never saw the rest of the filing.
     """
+    command = f"python -m src.indexing.run_pipeline data/filings/{namespace}.pdf"
     count = namespace_vector_count(namespace)
     if count == 0:
         raise RuntimeError(
-            f"Pinecone namespace '{namespace}' is empty or missing. Index the filing first: "
-            f"python -m src.indexing.run_pipeline data/filings/{namespace}.pdf"
+            f"Pinecone namespace '{namespace}' is empty or missing. "
+            f"Index the filing first: {command}"
         )
     processed = config.PARSED_DIR / f"{namespace}_processed.json"
-    if processed.exists():
-        with processed.open("r", encoding="utf-8") as f:
-            expected = len(json.load(f))
-        if expected != count:
-            _log.warning(
-                "Namespace '%s' holds %s vectors but %s lists %s chunks; re-index the filing",
-                namespace,
-                count,
-                processed.name,
-                expected,
-            )
-    else:
-        _log.warning("No processed-chunk file for '%s'; chunk IDs cannot be checked", namespace)
+    if not processed.exists():
+        raise RuntimeError(
+            f"No processed-chunk file for '{namespace}' ({processed}), so its index cannot be "
+            f"checked. Re-index the filing: {command}"
+        )
+    with processed.open("r", encoding="utf-8") as f:
+        expected = len(json.load(f))
+    if expected != count:
+        raise RuntimeError(
+            f"The index for '{namespace}' is incomplete or out of date: it holds {count} vectors "
+            f"but {processed.name} lists {expected} chunks. Re-index the filing: {command}"
+        )
     return count
 
 

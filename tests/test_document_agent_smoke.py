@@ -13,7 +13,9 @@ It validates that the Document Agent:
 from __future__ import annotations
 
 import argparse
+import json
 import sys
+import tempfile
 from pathlib import Path
 from typing import Any
 
@@ -23,6 +25,9 @@ if str(PROJECT_ROOT) not in sys.path:
 
 import contextlib
 
+import pytest
+
+from src import config
 from src.agents import document_agent
 from src.agents.document_agent import load_dimensions, run
 
@@ -88,7 +93,7 @@ def validate_dimension_loading() -> list[dict[str, Any]]:
 def validate_document_agent_run(company_name: str, filing_path: str) -> dict[str, Any]:
     """Run the Document Agent and verify it initializes state correctly."""
     state = build_state(company_name=company_name, filing_path=filing_path)
-    with _index_count(352):
+    with _index_count(352, chunks_on_file=352):
         state = run(state)
 
     print("\nDocument Agent state after run:")
@@ -122,14 +127,22 @@ def validate_document_agent_run(company_name: str, filing_path: str) -> dict[str
 
 
 @contextlib.contextmanager
-def _index_count(count: int):
-    """Stand in for the Pinecone stats call, restoring the real one afterwards."""
-    original = document_agent.namespace_vector_count
-    document_agent.namespace_vector_count = lambda namespace: count
-    try:
-        yield
-    finally:
-        document_agent.namespace_vector_count = original
+def _index_count(count: int, chunks_on_file: int | None = None, namespace: str = "shop-20251231"):
+    """Stand in for the Pinecone stats call and the processed-chunk file.
+
+    `chunks_on_file=None` means the filing has no processed-chunk file.
+    """
+    original = document_agent.namespace_vector_count, config.PARSED_DIR
+    with tempfile.TemporaryDirectory() as tmp:
+        if chunks_on_file is not None:
+            chunk_file = Path(tmp) / f"{namespace}_processed.json"
+            chunk_file.write_text(json.dumps([{}] * chunks_on_file), encoding="utf-8")
+        document_agent.namespace_vector_count = lambda namespace: count
+        config.PARSED_DIR = Path(tmp)
+        try:
+            yield
+        finally:
+            document_agent.namespace_vector_count, config.PARSED_DIR = original
 
 
 def main() -> int:
@@ -178,6 +191,24 @@ def test_unindexed_filing_fails_before_any_dimension() -> None:
             assert "none-20991231" in str(e)
             return
     raise AssertionError("Document Agent must fail when the filing is not indexed")
+
+
+@pytest.mark.parametrize(
+    ("count", "chunks_on_file", "message"),
+    [
+        (100, 352, "holds 100 vectors .* lists 352 chunks"),  # upload stopped partway
+        (352, 340, "holds 352 vectors .* lists 340 chunks"),  # stale vectors left behind
+        (352, None, "No processed-chunk file"),  # nothing to check the index against
+    ],
+)
+def test_incomplete_index_stops_the_run(count, chunks_on_file, message) -> None:
+    state = build_state(company_name="Shopify", filing_path="data/filings/shop-20251231.pdf")
+    with (
+        _index_count(count, chunks_on_file=chunks_on_file),
+        pytest.raises(RuntimeError, match=message) as error,
+    ):
+        run(state)
+    assert "src.indexing.run_pipeline data/filings/shop-20251231.pdf" in str(error.value)
 
 
 if __name__ == "__main__":

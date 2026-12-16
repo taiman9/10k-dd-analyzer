@@ -25,10 +25,10 @@ Dataset: 3 companies × 4 dimensions = **12 labeled examples**. `validate_gt.py`
 
 ```
 Ingestion (Docling HybridChunker) → chunk → post-process
-          → data/parsed/{stem}_processed.json → clear namespace → embed (local) → Pinecone
+          → clear namespace → data/parsed/{stem}_processed.json → embed (local) → Pinecone
                                                                                   ↓
 LangGraph StateGraph:
-  Document Agent  → load rubric configs; fail fast if the namespace is empty
+  Document Agent  → load rubric configs; fail fast if the index is missing or incomplete
   Retrieval Agent → per-query dense search, quota merge, top-8
                   → confidence retry (1x) → hard-floor gate
   Analysis Agent  → <evidence id="E1" …> blocks + rubric guidance
@@ -37,7 +37,7 @@ LangGraph StateGraph:
   Report Node     → verdict cards + provenance; every run → data/runs/ + ledger
 ```
 
-**The processed-chunk file is the index's record.** `run_pipeline` writes the exact chunk list it upserts to `data/parsed/{stem}_processed.json`: chunk *i* there is vector `{stem}_chunk_{i}` in namespace `{stem}`. It clears the namespace before upserting (upsert overwrites by ID, so a shorter re-index would otherwise leave stale chunks) and checks the vector count after. Anything that needs a chunk's text by ID reads that file. Re-indexing a filing can renumber its chunks, which invalidates chunk IDs cited in `data/retrieval_checks/`; the Revlon, Carvana and Peloton namespaces were verified against their files on 2026-10-18 and left as they were, and Shopify was re-indexed that day.
+**The processed-chunk file is the index's record.** `run_pipeline` writes the exact chunk list it upserts to `data/parsed/{stem}_processed.json`: chunk *i* there is vector `{stem}_chunk_{i}` in namespace `{stem}`. Every run starts from the beginning: it clears the namespace (upsert overwrites by ID, so a shorter re-index would otherwise leave stale chunks), then saves the file, then upserts and checks the vector count. That order matters: after any failure, either the old index still matches its file or the counts differ. The Document Agent refuses to analyze a filing whose vector count differs from its file, or that has no file; the fix is to run the indexing command again. Anything that needs a chunk's text by ID reads that file. Re-indexing a filing can renumber its chunks, which invalidates chunk IDs cited in `data/retrieval_checks/`; the Revlon, Carvana and Peloton namespaces were verified against their files on 2026-10-18 and left as they were, and Shopify was re-indexed that day.
 
 **Not yet implemented, despite appearing in earlier drafts of this diagram:** BM25 (retrieval is dense-only) and the reranker (plan v6 step 4). When the reranker lands, `RETRIEVAL_HARD_FLOOR` and `CONFIDENCE_THRESHOLD` must be recalibrated — reranker scores are not on the cosine scale.
 
