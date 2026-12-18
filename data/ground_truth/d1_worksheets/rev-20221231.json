@@ -1,0 +1,59 @@
+{
+  "filing": "rev-20221231",
+  "entity": "Revlon, Inc.",
+  "cik": 887921,
+  "accession": "0000887921-23-000006",
+  "filed": "2023-03-17",
+  "fiscal_year_start": "2022-01-01",
+  "fiscal_year_end": "2022-12-31",
+  "currency": "USD",
+  "inputs": {
+    "current_assets": {
+      "name": "Total current assets",
+      "value": 1211500000,
+      "source": "AssetsCurrent"
+    },
+    "current_liabilities": {
+      "name": "Total current liabilities",
+      "value": 1260000000,
+      "source": "LiabilitiesCurrent"
+    },
+    "assets": {
+      "name": "Total assets",
+      "value": 2489800000,
+      "source": "Assets"
+    },
+    "retained_earnings": {
+      "name": "Retained earnings (accumulated deficit)",
+      "value": -3512500000,
+      "source": "RetainedEarningsAccumulatedDeficit"
+    },
+    "equity": {
+      "name": "Total equity, including noncontrolling interests",
+      "value": -2662700000,
+      "source": "StockholdersEquity"
+    },
+    "liabilities": {
+      "name": "Total liabilities",
+      "value": 5152500000,
+      "source": "LiabilitiesAndStockholdersEquity − StockholdersEquity"
+    },
+    "ebit": {
+      "name": "EBIT",
+      "value": 79900000,
+      "source": "OperatingIncomeLoss"
+    }
+  },
+  "ratios": {
+    "X1": -0.019479476263153668,
+    "X2": -1.4107558840067476,
+    "X3": 0.03209093099847377,
+    "X4": -0.5167782629791363
+  },
+  "z": -5.053815665966635,
+  "rating": "HIGH",
+  "checks": [
+    "Total assets = total liabilities and equity: 2,489,800,000 and 2,489,800,000"
+  ],
+  "problems": []
+}

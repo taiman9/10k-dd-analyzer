@@ -1,0 +1,60 @@
+{
+  "filing": "pton-20230630",
+  "entity": "Peloton Interactive, Inc.",
+  "cik": 1639825,
+  "accession": "0001639825-23-000132",
+  "filed": "2023-08-23",
+  "fiscal_year_start": "2022-07-01",
+  "fiscal_year_end": "2023-06-30",
+  "currency": "USD",
+  "inputs": {
+    "current_assets": {
+      "name": "Total current assets",
+      "value": 1639100000,
+      "source": "AssetsCurrent"
+    },
+    "current_liabilities": {
+      "name": "Total current liabilities",
+      "value": 761400000,
+      "source": "LiabilitiesCurrent"
+    },
+    "assets": {
+      "name": "Total assets",
+      "value": 2769100000,
+      "source": "Assets"
+    },
+    "retained_earnings": {
+      "name": "Retained earnings (accumulated deficit)",
+      "value": -4931800000,
+      "source": "RetainedEarningsAccumulatedDeficit"
+    },
+    "equity": {
+      "name": "Total equity, including noncontrolling interests",
+      "value": -295100000,
+      "source": "StockholdersEquity"
+    },
+    "liabilities": {
+      "name": "Total liabilities",
+      "value": 3064200000,
+      "source": "Liabilities"
+    },
+    "ebit": {
+      "name": "EBIT",
+      "value": -1197100000,
+      "source": "OperatingIncomeLoss"
+    }
+  },
+  "ratios": {
+    "X1": 0.31696218988118885,
+    "X2": -1.7810118811166082,
+    "X3": -0.43230652558593047,
+    "X4": -0.09630572416944064
+  },
+  "z": -6.733047629134909,
+  "rating": "HIGH",
+  "checks": [
+    "Total assets = total liabilities and equity: 2,769,100,000 and 2,769,100,000",
+    "Total assets = liabilities + equity: 2,769,100,000 and 2,769,100,000"
+  ],
+  "problems": []
+}
