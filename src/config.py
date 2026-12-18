@@ -145,6 +145,13 @@ SECTION_TYPES = [
 ]
 
 # ---------------------------------------------------------------------------
+# SEC EDGAR
+# ---------------------------------------------------------------------------
+# "<name> <email>", sent with every request as the SEC requires.  Personal
+# data: never log it or write it to a file.
+SEC_USER_AGENT = os.getenv("SEC_USER_AGENT", "")
+
+# ---------------------------------------------------------------------------
 # Test company CIKs (for EDGAR API calls)
 # ---------------------------------------------------------------------------
 COMPANY_CIKS = {

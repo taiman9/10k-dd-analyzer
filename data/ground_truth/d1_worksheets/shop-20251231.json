@@ -1,0 +1,59 @@
+{
+  "filing": "shop-20251231",
+  "entity": "Shopify Inc.",
+  "cik": 1594805,
+  "accession": "0001594805-26-000007",
+  "filed": "2026-02-11",
+  "fiscal_year_start": "2025-01-01",
+  "fiscal_year_end": "2025-12-31",
+  "currency": "USD",
+  "inputs": {
+    "current_assets": {
+      "name": "Total current assets",
+      "value": 8296000000,
+      "source": "AssetsCurrent"
+    },
+    "current_liabilities": {
+      "name": "Total current liabilities",
+      "value": 1392000000,
+      "source": "LiabilitiesCurrent"
+    },
+    "assets": {
+      "name": "Total assets",
+      "value": 15189000000,
+      "source": "Assets"
+    },
+    "retained_earnings": {
+      "name": "Retained earnings (accumulated deficit)",
+      "value": 2860000000,
+      "source": "RetainedEarningsAccumulatedDeficit"
+    },
+    "equity": {
+      "name": "Total equity, including noncontrolling interests",
+      "value": 13473000000,
+      "source": "StockholdersEquity"
+    },
+    "liabilities": {
+      "name": "Total liabilities",
+      "value": 1716000000,
+      "source": "LiabilitiesAndStockholdersEquity − StockholdersEquity"
+    },
+    "ebit": {
+      "name": "EBIT",
+      "value": 1468000000,
+      "source": "OperatingIncomeLoss"
+    }
+  },
+  "ratios": {
+    "X1": 0.45453946935282113,
+    "X2": 0.18829416024754755,
+    "X3": 0.09664889064454539,
+    "X4": 7.851398601398602
+  },
+  "z": 12.489066957961388,
+  "rating": "LOW",
+  "checks": [
+    "Total assets = total liabilities and equity: 15,189,000,000 and 15,189,000,000"
+  ],
+  "problems": []
+}

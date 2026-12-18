@@ -83,6 +83,9 @@ python -m src.graph.build --company "Shopify" --filing "data/filings/shop-202512
 python -m src.agents.local_runner --company "Shopify" \
     --filing "data/filings/shop-20251231.pdf" --max-dimensions 1
 
+# D1 labels: Z″ from SEC XBRL (needs SEC_USER_AGENT in .env), one worksheet per filing
+python -m src.evaluation.compute_zscore data/filings/shop-20251231.pdf
+
 # Ground truth / eval — NOT YET BUILT (plan v6 step 1)
 # python validate_gt.py
 # python -m src.evaluation.build_dossier
@@ -146,7 +149,16 @@ These mappings vary by filer and are the most error-prone part of `compute_zscor
 | EBIT has no single tag | **Decided:** `OperatingIncomeLoss`; only when absent, pre-tax income + `InterestExpense`. The D1 rubric uses the same order |
 | IFRS filers | Return nothing from the `us-gaap` namespace. Shopify reported under IFRS before 2021 — verify |
 
-*Per-filer mappings actually used: (fill during plan v6 B1.5)*
+Per-filer mappings actually used (`src/evaluation/compute_zscore.py`; the full record is in `data/ground_truth/d1_worksheets/`). Equity is `StockholdersEquity` and EBIT is `OperatingIncomeLoss` unless stated:
+
+| Filing | Different from the default |
+|---|---|
+| Carvana FY2022 | Equity from the NCI-inclusive tag. No `OperatingIncomeLoss`, so EBIT = pre-tax + `InterestExpense`; pre-tax is tagged `IncomeLossIncludingPortionAttributableToNoncontrollingInterest` ("before tax" by definition, despite the name) |
+| Peloton FY2023 | None; `Liabilities` tagged |
+| Shopify FY2025 | `Liabilities` untagged, derived. US GAAP, not IFRS |
+| Revlon FY2022 | `Liabilities` untagged, derived, so it includes liabilities subject to compromise |
+
+**Use only facts whose accession number is the labeled filing's.** Later 10-Ks repeat the year with new tags: Carvana's FY2024 10-K reports a 2022 `OperatingIncomeLoss` (−2,351M) that the FY2022 10-K never stated, against an as-filed EBIT of −2,407M. The script gives no rating when an input is missing or the figures do not agree; a person resolves those.
 
 The D1 rubric must state the **Z″ bands above**, not the classic `1.81 / 2.99` ones — if the rubric and the label rule cite different thresholds, the agent is judged against a rule it was never given. `tests/test_rubric_spec.py` enforces this. If a missing input stops the agent computing Z″, the verdict is `INCONCLUSIVE` (flagged, degraded), never a qualitative guess.
 
