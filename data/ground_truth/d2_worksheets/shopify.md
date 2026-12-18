@@ -42,26 +42,29 @@
 
 ## Checklist (you fill this in)
 
-- **Q1 — Auditor's going-concern paragraph** (AS 2415): YES / NO
-  - Auditor and report date: 
-  - If YES, quote and PDF page: 
-- **Q2 — Management's disclosure, notes or MD&A** (ASC 205-40): NONE / ALLEVIATED (50-12) / NOT ALLEVIATED (50-13)
-  - Quote and PDF page: 
-- **Q3 — Chapter 11 debtor-in-possession on the signature date:** YES / NO
-  - Evidence and PDF page (petition date; emergence date if any): 
+> **Draft by Claude Code (model `claude-opus-5-5`), 2026-12-18, at the owner's request.** Reviewed and confirmed by Taiman Siddiqui on 2026-12-18. This is a model-drafted reading checked by a person, not an independent human reading.
+
+- **Q1 — Auditor's going-concern paragraph** (AS 2415): NO
+  - Auditor and report date: PricewaterhouseCoopers LLP, February 11, 2026 (combined report at PDF pp. 81–84)
+  - If YES, quote and PDF page: n/a. The combined report's paragraphs are Opinions on the Financial Statements and Internal Control over Financial Reporting, Basis for Opinions, Definition and Limitations of Internal Control over Financial Reporting, and Critical Audit Matters; none is a going-concern paragraph.
+- **Q2 — Management's disclosure, notes or MD&A** (ASC 205-40): NONE
+  - Quote and PDF page: No "substantial doubt" or "going concern" sentence anywhere in the filing (Source B: none found). Management's liquidity conclusion in MD&A: "Given the ongoing cash generated from operations and our existing cash and cash equivalents, we believe there is sufficient liquidity to meet our current and planned financial obligations over the next 12 months and into the foreseeable future." (PDF p. 69)
+- **Q3 — Chapter 11 debtor-in-possession on the signature date:** NO
+  - Evidence and PDF page (petition date; emergence date if any): Source D found none, and the words "bankrupt" and "insolvent" do not appear in the filing. 10-K signed February 11, 2026 (p. 132).
 - **Q4 — EDGAR full-text search cross-check:**
   - Link (search for "substantial doubt" in this company's 10-K filings made within six months after fiscal year-end 2025-12-31): <https://www.sec.gov/edgar/search/#/q=%22substantial%20doubt%22&dateRange=custom&ciks=0001594805&startdt=2025-12-31&enddt=2026-07-02&forms=10-K>
   - If the link does not pre-fill: go to https://www.sec.gov/edgar/search/, search `"substantial doubt"`, set the company to CIK 1594805, form 10-K, filed between 2025-12-31 and 2026-07-02.
   - A hit only means the words appear somewhere in the filing — risk factors match too, and EDGAR also searches the filing's exhibits, so check each hit's document type. Record what the hits are, and whether they agree with Q1–Q2: 
+  - **Result:** Searched 2026-12-18 (CIK 1594805, form 10-K, filed 2025-12-31 to 2026-07-02). "substantial doubt": 0 hits. "going concern": 0 hits, in the 10-K or its exhibits. Agrees with Q1 = NO and Q2 = NONE.
 
 ## Verdict (you fill this in)
 
-- **Rating:** HIGH / MEDIUM / LOW
-- **Deciding criterion:** HIGH (a) auditor paragraph / HIGH (b) not alleviated / HIGH (c) Chapter 11 / MEDIUM alleviated / LOW
-- **Deciding passage (verbatim):** 
-- **PDF page:** 
-- **Ambiguities — places the rubric did not give a clear answer:** 
-- **Labeled by / date:** 
+- **Rating:** LOW
+- **Deciding criterion:** LOW
+- **Deciding passage (verbatim):** "In our opinion, the consolidated financial statements referred to above present fairly, in all material respects, the financial position of the Company as of December 31, 2025 and 2024, and the results of its operations and its cash flows for each of the three years in the period ended December 31, 2025 in conformity with accounting principles generally accepted in the United States of America." No going-concern paragraph follows; management's conclusion is the no-doubt outcome quoted in Q2.
+- **PDF page:** 81 (opinion); 69 (management's conclusion)
+- **Ambiguities — places the rubric did not give a clear answer:** None. Combined report: the opinion paragraph also covers internal control (effective), which is not a going-concern conclusion.
+- **Labeled by / date:** Drafted by Claude Code (`claude-opus-5-5`), 2026-12-18. Reviewed and confirmed by: Taiman Siddiqui, 2026-12-18 (signed by Claude Code at their instruction)
 
 ## Source A: auditor's report(s) on the financial statements (verbatim)
 

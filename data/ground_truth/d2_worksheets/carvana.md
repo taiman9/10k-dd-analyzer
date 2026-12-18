@@ -42,26 +42,29 @@
 
 ## Checklist (you fill this in)
 
-- **Q1 — Auditor's going-concern paragraph** (AS 2415): YES / NO
-  - Auditor and report date: 
-  - If YES, quote and PDF page: 
-- **Q2 — Management's disclosure, notes or MD&A** (ASC 205-40): NONE / ALLEVIATED (50-12) / NOT ALLEVIATED (50-13)
-  - Quote and PDF page: 
-- **Q3 — Chapter 11 debtor-in-possession on the signature date:** YES / NO
-  - Evidence and PDF page (petition date; emergence date if any): 
+> **Draft by Claude Code (model `claude-opus-5-5`), 2026-12-18, at the owner's request.** Reviewed and confirmed by Taiman Siddiqui on 2026-12-18. This is a model-drafted reading checked by a person, not an independent human reading.
+
+- **Q1 — Auditor's going-concern paragraph** (AS 2415): NO
+  - Auditor and report date: Grant Thornton LLP, February 23, 2023 (report at PDF pp. 80–81)
+  - If YES, quote and PDF page: n/a. The report's paragraphs are Opinion on the financial statements, Basis for opinion and Critical audit matters (derecognition of transferred finance receivables; fair value of ADESA property and equipment). Neither critical audit matter is a going-concern paragraph.
+- **Q2 — Management's disclosure, notes or MD&A** (ASC 205-40): NONE
+  - Quote and PDF page: "Management believes that current working capital, results of operations, and existing financing arrangements are sufficient to fund operations for at least one year from the financial statement issuance date." (Note 2, Liquidity, PDF p. 89). The paragraph opens with the basis-of-accounting sentence ("…which contemplate continuation of the Company as a going concern", p. 88), describes losses and financing, and concludes sufficiency; it never says substantial doubt was raised. MD&A agrees: "We expect our primary sources of cash to continue to be sufficient to fund our operating activities and cash commitments for investing and financing activities for at least the next 12 months." (PDF p. 72)
+- **Q3 — Chapter 11 debtor-in-possession on the signature date:** NO
+  - Evidence and PDF page (petition date; emergence date if any): Source D found no Chapter 11, debtor-in-possession, Bankruptcy Code or voluntary-petition sentence. The word "bankruptcy" appears only for bankruptcy-remote financing subsidiaries (p. 16), a hypothetical about web-hosting providers (p. 35) and the derecognition criteria (p. 93). 10-K signed February 23, 2023 (p. 140).
 - **Q4 — EDGAR full-text search cross-check:**
   - Link (search for "substantial doubt" in this company's 10-K filings made within six months after fiscal year-end 2022-12-31): <https://www.sec.gov/edgar/search/#/q=%22substantial%20doubt%22&dateRange=custom&ciks=0001690820&startdt=2022-12-31&enddt=2023-07-02&forms=10-K>
   - If the link does not pre-fill: go to https://www.sec.gov/edgar/search/, search `"substantial doubt"`, set the company to CIK 1690820, form 10-K, filed between 2022-12-31 and 2023-07-02.
   - A hit only means the words appear somewhere in the filing — risk factors match too, and EDGAR also searches the filing's exhibits, so check each hit's document type. Record what the hits are, and whether they agree with Q1–Q2: 
+  - **Result:** Searched 2026-12-18 (CIK 1690820, form 10-K, filed 2022-12-31 to 2023-07-02). "substantial doubt": 0 hits. "going concern": 1 hit, the 10-K main document itself (`cvna-20221231.htm`, accession 0001690820-23-000052, filed 2023-02-23), which matches the basis-of-accounting sentence on p. 88; no exhibit hits. Agrees with Q1 = NO and Q2 = NONE.
 
 ## Verdict (you fill this in)
 
-- **Rating:** HIGH / MEDIUM / LOW
-- **Deciding criterion:** HIGH (a) auditor paragraph / HIGH (b) not alleviated / HIGH (c) Chapter 11 / MEDIUM alleviated / LOW
-- **Deciding passage (verbatim):** 
-- **PDF page:** 
-- **Ambiguities — places the rubric did not give a clear answer:** 
-- **Labeled by / date:** 
+- **Rating:** LOW
+- **Deciding criterion:** LOW
+- **Deciding passage (verbatim):** "In our opinion, the financial statements present fairly, in all material respects, the financial position of the Company as of December 31, 2022 and 2021, and the results of its operations and its cash flows for each of the three years in the period ended December 31, 2022, in conformity with accounting principles generally accepted in the United States of America." No going-concern paragraph follows; management's conclusion is the no-doubt outcome quoted in Q2.
+- **PDF page:** 80 (opinion); 89 (management's conclusion)
+- **Ambiguities — places the rubric did not give a clear answer:** The Liquidity note has the shape of an ASC 205-40 disclosure (basis-of-accounting sentence, losses, new financing, sufficiency conclusion), which could be mistaken for MEDIUM (alleviated). It does not say substantial doubt was raised, so under the rubric's MEDIUM note it is the no-doubt outcome. The auditor's report also mentions an unqualified internal-control opinion, which is not a going-concern conclusion. "Ongoing concern" on p. 47 (short sellers) is unrelated.
+- **Labeled by / date:** Drafted by Claude Code (`claude-opus-5-5`), 2026-12-18. Reviewed and confirmed by: Taiman Siddiqui, 2026-12-18 (signed by Claude Code at their instruction)
 
 ## Source A: auditor's report(s) on the financial statements (verbatim)
 
