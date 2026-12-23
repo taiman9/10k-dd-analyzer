@@ -86,6 +86,11 @@ python -m src.agents.local_runner --company "Shopify" \
 # D1 labels: Z″ from SEC XBRL (needs SEC_USER_AGENT in .env), one worksheet per filing
 python -m src.evaluation.compute_zscore data/filings/shop-20251231.pdf
 
+# D2 / D3 / D5 labeling worksheets: filing text copied for a person to read (no model);
+# each refuses to overwrite an existing worksheet without --force
+python -m src.evaluation.d2_worksheets
+python -m src.evaluation.d5_worksheets --company Peloton
+
 # Ground truth / eval — NOT YET BUILT (plan v6 step 1)
 # python validate_gt.py
 # python -m src.evaluation.build_dossier
