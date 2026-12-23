@@ -1,50 +1,30 @@
-"""Live test for the document_agent -> retrieval_agent connection via LangGraph.
+"""Live test of the document_agent -> retrieval_agent handoff through LangGraph.
 
-Exercises ONLY the document->retrieval handoff (no analysis_agent, no LLM call)
-through the compiled partial graph, against the real Pinecone index. Verifies:
+Runs only the document->retrieval part of the graph (no analysis_agent, no
+model call) against the real Pinecone index, and checks that:
 
   - document_agent initialises state (dimensions loaded, indices reset)
   - the graph edge hands that state to retrieval_agent
   - retrieval_agent surfaces real chunks for dimension 0 from the live index
 
-Requirements:
-  - PINECONE_API_KEY and GOOGLE_API_KEY set in .env
-  - shop-20251231 must be indexed in Pinecone
+Needs the Pinecone and model API keys, and shop-20251231 indexed.  Skips when
+the Pinecone keys are missing.
 
-Run:
-  python tests/test_doc_retrieval_graph_live.py
-  pytest tests/test_doc_retrieval_graph_live.py -v -s   # skips if no keys
+    python -m pytest tests/live/test_doc_retrieval_graph_live.py -s
 """
 
 from __future__ import annotations
 
-import sys
-from pathlib import Path
-from typing import Any
-
-PROJECT_ROOT = Path(__file__).resolve().parents[1]
-if str(PROJECT_ROOT) not in sys.path:
-    sys.path.insert(0, str(PROJECT_ROOT))
-
+import pytest
 from langgraph.graph import END, START, StateGraph
 from langgraph.graph.state import CompiledStateGraph
 
 from src import config
 from src.agents import document_agent, retrieval_agent
-from src.graph.build import _new_state
 from src.state import DDState
+from tests import fakes
 
-_COMPANY = "Shopify"
-_FILING_PATH = "data/filings/shop-20251231.pdf"
-
-
-def _missing_keys() -> list[str]:
-    missing = []
-    if not config.PINECONE_API_KEY:
-        missing.append("PINECONE_API_KEY")
-    if config.EMBEDDING_PROVIDER == "google" and not config.GOOGLE_API_KEY:
-        missing.append("GOOGLE_API_KEY")
-    return missing
+pytestmark = [pytest.mark.live, pytest.mark.usefixtures("live_index")]
 
 
 def _build_document_retrieval_graph() -> CompiledStateGraph:
@@ -67,15 +47,9 @@ def _build_document_retrieval_graph() -> CompiledStateGraph:
     return graph.compile()
 
 
-def run_doc_retrieval_graph() -> dict[str, Any]:
-    """Compile and invoke the document->retrieval partial graph live."""
-    compiled = _build_document_retrieval_graph()
-    state = _new_state(_COMPANY, _FILING_PATH)
-    return compiled.invoke(state)
-
-
-def validate_doc_retrieval_connection() -> dict[str, Any]:
-    final_state = run_doc_retrieval_graph()
+def test_doc_retrieval_graph_live() -> None:
+    state = fakes.state(with_dimensions=False)
+    final_state = _build_document_retrieval_graph().invoke(state)
 
     dimensions = final_state.get("dimensions", [])
     chunks = final_state.get("_retrieved_chunks", [])
@@ -110,32 +84,3 @@ def validate_doc_retrieval_connection() -> dict[str, Any]:
     assert score >= config.RETRIEVAL_HARD_FLOOR, (
         f"Score {score:.4f} below hard floor {config.RETRIEVAL_HARD_FLOOR}"
     )
-
-    return final_state
-
-
-def main() -> int:
-    missing = _missing_keys()
-    if missing:
-        print(f"Cannot run live test: missing env vars: {missing}")
-        return 1
-    validate_doc_retrieval_connection()
-    print("\n✓ Document -> Retrieval graph connection verified live")
-    return 0
-
-
-try:
-    import pytest
-
-    @pytest.mark.live
-    def test_doc_retrieval_graph_live():
-        if _missing_keys():
-            pytest.skip(f"missing: {_missing_keys()}")
-        validate_doc_retrieval_connection()
-
-except ImportError:
-    pass
-
-
-if __name__ == "__main__":
-    raise SystemExit(main())

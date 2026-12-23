@@ -9,14 +9,9 @@ from __future__ import annotations
 
 import json
 import shutil
-import sys
 from pathlib import Path
 
 import pytest
-
-PROJECT_ROOT = Path(__file__).resolve().parents[1]
-if str(PROJECT_ROOT) not in sys.path:
-    sys.path.insert(0, str(PROJECT_ROOT))
 
 from src import config
 from src.evaluation import validate_gt as v
@@ -157,7 +152,7 @@ def test_majority_baselines() -> None:
 def test_no_agent_code_reads_the_labels() -> None:
     """labels.json is evaluator-only; the agent must have no path to it."""
     for folder in ("agents", "graph", "indexing"):
-        for source in (PROJECT_ROOT / "src" / folder).rglob("*.py"):
+        for source in (config.PROJECT_ROOT / "src" / folder).rglob("*.py"):
             text = source.read_text(encoding="utf-8")
             for forbidden in ("labels.json", "ground_truth", "GROUND_TRUTH_DIR", "validate_gt"):
                 assert forbidden not in text, f"{source} references {forbidden}"

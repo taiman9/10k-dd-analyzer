@@ -2,25 +2,20 @@
 
 Each test renders a dimension's system and user prompt from fixed sample chunks
 and compares it, character for character, with a committed file in
-tests/snapshots/prompts/v1/.  A refactor must leave every file unchanged: if the
+tests/rubrics/snapshots/prompts/v1/.  A refactor must leave every file unchanged: if the
 prompt moves, results from before and after are no longer comparable.
 
 When a prompt change is intended, rewrite the files and review the git diff:
 
-    UPDATE_PROMPT_SNAPSHOTS=1 python -m pytest tests/test_prompt_snapshots.py
+    UPDATE_PROMPT_SNAPSHOTS=1 python -m pytest tests/rubrics/test_prompt_snapshots.py
 """
 
 from __future__ import annotations
 
 import os
-import sys
 from pathlib import Path
 
 import pytest
-
-PROJECT_ROOT = Path(__file__).resolve().parents[1]
-if str(PROJECT_ROOT) not in sys.path:
-    sys.path.insert(0, str(PROJECT_ROOT))
 
 from src import config
 from src.agents.analysis_agent import _build_prompt
