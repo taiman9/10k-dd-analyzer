@@ -17,7 +17,7 @@ Agentic RAG system that analyzes SEC 10-K filings across four due-diligence dime
 | D3 | Legal / Litigation | Item 3 | Rubric-based judgment against published materiality standards |
 | D5 | Internal Controls | Item 9A | Binary management + auditor conclusions |
 
-Dataset: 3 companies × 4 dimensions = **12 labeled examples**. `validate_gt.py` asserts exactly 12 entries.
+Dataset: 3 companies × 4 dimensions = **12 labeled examples** in `data/ground_truth/labels.json`, built once from the signed worksheets in `data/ground_truth/d*_worksheets/`. `python -m src.evaluation.validate_gt` asserts exactly 12 entries and checks each against its worksheet (a worksheet edited after the build fails validation). Each label records its provenance: D1 computed from XBRL and checked by the owner; D2, D3 and D5 drafted by Claude Code and reviewed by the owner, so they are not independent labels. D3 is labeled but `experimental` and in no accuracy claim.
 
 **Report every per-dimension accuracy beside its majority-class baseline** — the accuracy of always answering that dimension's most common label, computed from `labels.json`. With three examples per dimension a constant answer can match the agent, so an accuracy figure without its baseline is not a result. This matters most for D2: no portfolio filing has an auditor's going-concern paragraph, a statement that substantial doubt exists, or Chapter 11 status, so on this portfolio D2 results test false-alarm resistance and evidence discipline (LOW only with a passage from the auditor's report retrieved). Detection is not yet tested; it is meant to be tested later, by adding a scored filing with a going-concern conclusion. Until then, say so wherever D2 is reported. The held-out filing exercises detection but is a development filing and is never scored. `evaluation_config` in `data/dimensions/v1/00_index.json` records the same rule.
 
@@ -91,8 +91,12 @@ python -m src.evaluation.compute_zscore data/filings/shop-20251231.pdf
 python -m src.evaluation.d2_worksheets
 python -m src.evaluation.d5_worksheets --company Peloton
 
-# Ground truth / eval — NOT YET BUILT (plan v6 step 1)
-# python validate_gt.py
+# Labels: validate labels.json against the worksheets; prints majority-class baselines
+python -m src.evaluation.validate_gt
+# Rebuild only after a person re-verified a worksheet against the filing
+# python -m src.evaluation.validate_gt --build --force
+
+# Evaluation harness — NOT YET BUILT
 # python -m src.evaluation.build_dossier
 ```
 

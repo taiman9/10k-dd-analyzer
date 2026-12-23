@@ -1,0 +1,343 @@
+{
+  "schema_version": 1,
+  "rubric_version": "v1",
+  "built_on": "2026-12-23",
+  "built_by": "python -m src.evaluation.validate_gt --build",
+  "set": "dev",
+  "note": "Evaluator-only: never pass this file to an agent. Dev filings, already run during development; accuracy on them is not an independent result. D3 is experimental and in no accuracy claim. D2, D3 and D5 labels were drafted by a model and reviewed by a person; D1 labels were computed from XBRL and checked by a person (see provenance).",
+  "labels": [
+    {
+      "id": "carvana__d1_financial_health",
+      "company": "Carvana",
+      "filing": "cvna-20221231.pdf",
+      "fiscal_year_end": "2022-12-31",
+      "dimension_id": "d1_financial_health",
+      "experimental": false,
+      "worksheet": "data/ground_truth/d1_worksheets/cvna-20221231.md",
+      "worksheet_sha256": "709ea575c848f970c9d282be86158663e334658e1fd93979abfe159bb62be28f",
+      "rating": "HIGH",
+      "provenance": {
+        "method": "xbrl_computed_human_checked",
+        "drafted_by": null,
+        "drafted_on": null,
+        "reviewed_by": "Taiman Siddiqui",
+        "reviewed_on": "2026-12-18",
+        "signed_by_proxy": false
+      },
+      "deciding_criterion": "Altman Z″ band (<1.10 HIGH, 1.10–2.60 MEDIUM, >2.60 LOW)",
+      "evidence": {
+        "z_double_prime": -1.241,
+        "accession": "0001690820-23-000052",
+        "inputs_usd": {
+          "current_assets": 4594000000,
+          "current_liabilities": 2592000000,
+          "assets": 8698000000,
+          "retained_earnings": -2076000000,
+          "equity": -1053000000,
+          "liabilities": 9751000000,
+          "ebit": -2407000000
+        },
+        "pages": null
+      },
+      "worksheet_json_sha256": "b39aea1af7c5a98dc4af4995aa7a5e7925233bb974488a86bb29a3403d349aca",
+      "filing_sha256": null
+    },
+    {
+      "id": "carvana__d2_going_concern",
+      "company": "Carvana",
+      "filing": "cvna-20221231.pdf",
+      "fiscal_year_end": "2022-12-31",
+      "dimension_id": "d2_going_concern",
+      "experimental": false,
+      "worksheet": "data/ground_truth/d2_worksheets/carvana.md",
+      "worksheet_sha256": "5fa28056bde9a4a97790aaa183260e15caff3efad10e8408cf1acfd6e36be2f9",
+      "rating": "LOW",
+      "provenance": {
+        "method": "model_drafted_human_reviewed",
+        "drafted_by": "Claude Code (claude-opus-5-5)",
+        "drafted_on": "2026-12-18",
+        "reviewed_by": "Taiman Siddiqui",
+        "reviewed_on": "2026-12-18",
+        "signed_by_proxy": true
+      },
+      "deciding_criterion": "LOW",
+      "evidence": {
+        "passage": "\"In our opinion, the financial statements present fairly, in all material respects, the financial position of the Company as of December 31, 2022 and 2021, and the results of its operations and its cash flows for each of the three years in the period ended December 31, 2022, in conformity with accounting principles generally accepted in the United States of America.\" No going-concern paragraph follows; management's conclusion is the no-doubt outcome quoted in Q2.",
+        "pages": "80 (opinion); 89 (management's conclusion)"
+      },
+      "filing_sha256": "ab35659411bad5ebfdd19b76420a3af5871299bb46054a32de2279617dbd0982"
+    },
+    {
+      "id": "carvana__d3_legal_regulatory_exposure",
+      "company": "Carvana",
+      "filing": "cvna-20221231.pdf",
+      "fiscal_year_end": "2022-12-31",
+      "dimension_id": "d3_legal_regulatory_exposure",
+      "experimental": true,
+      "worksheet": "data/ground_truth/d3_worksheets/carvana.md",
+      "worksheet_sha256": "59c4be43747f90f643e4d761fdbdf26eaff69713d9be1bcee4caa26f098f1749",
+      "rating": "MEDIUM",
+      "provenance": {
+        "method": "model_drafted_human_reviewed",
+        "drafted_by": "Claude Code (claude-opus-5-5)",
+        "drafted_on": "2026-12-23",
+        "reviewed_by": "Taiman Siddiqui",
+        "reviewed_on": "2026-12-23",
+        "signed_by_proxy": true
+      },
+      "deciding_criterion": "M-a — named pending cases in the contingencies note, with no accrual",
+      "evidence": {
+        "passage": "\"These disputes include, but are not limited to, In re Carvana Co. Securities Litigation, United States District Court for the District of Arizona (Case No. CV-22-2126-PHX-MTL); […]\" and \"It is not possible to determine the probability of loss or estimate damages, if any, for any of the above matters, and therefore, the Company has not established reserves for any of these proceedings.\"",
+        "pages": "125–126"
+      },
+      "filing_sha256": "ab35659411bad5ebfdd19b76420a3af5871299bb46054a32de2279617dbd0982"
+    },
+    {
+      "id": "carvana__d5_internal_controls",
+      "company": "Carvana",
+      "filing": "cvna-20221231.pdf",
+      "fiscal_year_end": "2022-12-31",
+      "dimension_id": "d5_internal_controls",
+      "experimental": false,
+      "worksheet": "data/ground_truth/d5_worksheets/carvana.md",
+      "worksheet_sha256": "fe326eab59a3316784aa2b316f63dbd59c44121de1830ab0ccd9e475dbdb3fc4",
+      "rating": "LOW",
+      "provenance": {
+        "method": "model_drafted_human_reviewed",
+        "drafted_by": "Claude Code (claude-opus-5-5)",
+        "drafted_on": "2026-12-23",
+        "reviewed_by": "Taiman Siddiqui",
+        "reviewed_on": "2026-12-23",
+        "signed_by_proxy": true
+      },
+      "deciding_criterion": "LOW",
+      "evidence": {
+        "passage": "Management: \"…management has concluded that its internal control over financial reporting was effective as of December 31, 2022…\" Auditor: \"In our opinion, the Company maintained, in all material respects, effective internal control over financial reporting as of December 31, 2022…\" No remediation reported.",
+        "pages": "132 (management); 82 (auditor)"
+      },
+      "filing_sha256": "ab35659411bad5ebfdd19b76420a3af5871299bb46054a32de2279617dbd0982"
+    },
+    {
+      "id": "peloton__d1_financial_health",
+      "company": "Peloton",
+      "filing": "pton-20230630.pdf",
+      "fiscal_year_end": "2023-06-30",
+      "dimension_id": "d1_financial_health",
+      "experimental": false,
+      "worksheet": "data/ground_truth/d1_worksheets/pton-20230630.md",
+      "worksheet_sha256": "014b077b3e932696153734282b545ed3cfefffbca9478f14946f6a8090861c0b",
+      "rating": "HIGH",
+      "provenance": {
+        "method": "xbrl_computed_human_checked",
+        "drafted_by": null,
+        "drafted_on": null,
+        "reviewed_by": "Taiman Siddiqui",
+        "reviewed_on": "2026-12-18",
+        "signed_by_proxy": false
+      },
+      "deciding_criterion": "Altman Z″ band (<1.10 HIGH, 1.10–2.60 MEDIUM, >2.60 LOW)",
+      "evidence": {
+        "z_double_prime": -6.733,
+        "accession": "0001639825-23-000132",
+        "inputs_usd": {
+          "current_assets": 1639100000,
+          "current_liabilities": 761400000,
+          "assets": 2769100000,
+          "retained_earnings": -4931800000,
+          "equity": -295100000,
+          "liabilities": 3064200000,
+          "ebit": -1197100000
+        },
+        "pages": null
+      },
+      "worksheet_json_sha256": "27fe99e612845053912aae68dbde091a5cf5cb17b8a2b0e83e600cfc3ec176a1",
+      "filing_sha256": null
+    },
+    {
+      "id": "peloton__d2_going_concern",
+      "company": "Peloton",
+      "filing": "pton-20230630.pdf",
+      "fiscal_year_end": "2023-06-30",
+      "dimension_id": "d2_going_concern",
+      "experimental": false,
+      "worksheet": "data/ground_truth/d2_worksheets/peloton.md",
+      "worksheet_sha256": "71640e38ced449d9c8136ce3496f52e3d0575788dd10aea890478e31249deab1",
+      "rating": "LOW",
+      "provenance": {
+        "method": "model_drafted_human_reviewed",
+        "drafted_by": "Claude Code (claude-opus-5-5)",
+        "drafted_on": "2026-12-18",
+        "reviewed_by": "Taiman Siddiqui",
+        "reviewed_on": "2026-12-18",
+        "signed_by_proxy": true
+      },
+      "deciding_criterion": "LOW",
+      "evidence": {
+        "passage": "\"In our opinion, the consolidated financial statements present fairly, in all material respects, the financial position of the Company at June 30, 2023 and 2022, and the results of its operations and its cash flows for each of the three years in the period ended June 30, 2023, in conformity with U.S. generally accepted accounting principles.\" No going-concern paragraph follows; management's conclusion is the no-doubt outcome quoted in Q2.",
+        "pages": "122 (opinion); 107 (management's conclusion)"
+      },
+      "filing_sha256": "312efc2529e02cfe2fa486b1e9d5eae325e0766367c59ab7903443dbc668cdd3"
+    },
+    {
+      "id": "peloton__d3_legal_regulatory_exposure",
+      "company": "Peloton",
+      "filing": "pton-20230630.pdf",
+      "fiscal_year_end": "2023-06-30",
+      "dimension_id": "d3_legal_regulatory_exposure",
+      "experimental": true,
+      "worksheet": "data/ground_truth/d3_worksheets/peloton.md",
+      "worksheet_sha256": "3563d2a17aac628cfac6252afc75a049f1f83d333295a7f85a36946f8ef53c8f",
+      "rating": "HIGH",
+      "provenance": {
+        "method": "model_drafted_human_reviewed",
+        "drafted_by": "Claude Code (claude-opus-5-5)",
+        "drafted_on": "2026-12-23",
+        "reviewed_by": "Taiman Siddiqui",
+        "reviewed_on": "2026-12-23",
+        "signed_by_proxy": true
+      },
+      "deciding_criterion": "H-a (CPSC civil penalty), also H-b (SEC; DOJ and DHS) and H-c (accrued $14.0M securities settlement)",
+      "evidence": {
+        "passage": "\"In the settlement, which was publicly announced in January 2023, we agreed to pay a $19.1 million civil penalty, resolving the CPSC’s charges that we violated the Consumer Product Safety Act (“CPSA”).\" Also: \"The SEC is also investigating our public disclosures concerning the recall, as well as other matters\" and \"On April 17, 2023, the parties entered into a settlement agreement to resolve the action for $14.0 million, for which the Company had previously taken a reserve\".",
+        "pages": "164"
+      },
+      "filing_sha256": "312efc2529e02cfe2fa486b1e9d5eae325e0766367c59ab7903443dbc668cdd3"
+    },
+    {
+      "id": "peloton__d5_internal_controls",
+      "company": "Peloton",
+      "filing": "pton-20230630.pdf",
+      "fiscal_year_end": "2023-06-30",
+      "dimension_id": "d5_internal_controls",
+      "experimental": false,
+      "worksheet": "data/ground_truth/d5_worksheets/peloton.md",
+      "worksheet_sha256": "e42c5971feea0ff51a6aa960d9c04a5096da860ff3387e0126bdae9a70fd1391",
+      "rating": "HIGH",
+      "provenance": {
+        "method": "model_drafted_human_reviewed",
+        "drafted_by": "Claude Code (claude-opus-5-5)",
+        "drafted_on": "2026-12-23",
+        "reviewed_by": "Taiman Siddiqui",
+        "reviewed_on": "2026-12-23",
+        "signed_by_proxy": true
+      },
+      "deciding_criterion": "HIGH management not effective / HIGH adverse auditor opinion (both)",
+      "evidence": {
+        "passage": "Management: \"…our management concluded that our internal control over financial reporting was not effective as of June 30, 2023 because of the material weaknesses described below.\" Auditor: \"…Peloton Interactive, Inc. (the Company) has not maintained effective internal control over financial reporting as of June 30, 2023, based on the COSO criteria.\"",
+        "pages": "182 (management); 124 (auditor)"
+      },
+      "filing_sha256": "312efc2529e02cfe2fa486b1e9d5eae325e0766367c59ab7903443dbc668cdd3"
+    },
+    {
+      "id": "shopify__d1_financial_health",
+      "company": "Shopify",
+      "filing": "shop-20251231.pdf",
+      "fiscal_year_end": "2025-12-31",
+      "dimension_id": "d1_financial_health",
+      "experimental": false,
+      "worksheet": "data/ground_truth/d1_worksheets/shop-20251231.md",
+      "worksheet_sha256": "ee685afa77c65ae0604fd3d28eea3cdfe909bedc8fb507ae90c141ab0e5ea6c5",
+      "rating": "LOW",
+      "provenance": {
+        "method": "xbrl_computed_human_checked",
+        "drafted_by": null,
+        "drafted_on": null,
+        "reviewed_by": "Taiman Siddiqui",
+        "reviewed_on": "2026-12-18",
+        "signed_by_proxy": false
+      },
+      "deciding_criterion": "Altman Z″ band (<1.10 HIGH, 1.10–2.60 MEDIUM, >2.60 LOW)",
+      "evidence": {
+        "z_double_prime": 12.489,
+        "accession": "0001594805-26-000007",
+        "inputs_usd": {
+          "current_assets": 8296000000,
+          "current_liabilities": 1392000000,
+          "assets": 15189000000,
+          "retained_earnings": 2860000000,
+          "equity": 13473000000,
+          "liabilities": 1716000000,
+          "ebit": 1468000000
+        },
+        "pages": null
+      },
+      "worksheet_json_sha256": "25fe9529dd86ff7793cdaed38a2abccc92f47551af9ae3d49cf8851764c76399",
+      "filing_sha256": null
+    },
+    {
+      "id": "shopify__d2_going_concern",
+      "company": "Shopify",
+      "filing": "shop-20251231.pdf",
+      "fiscal_year_end": "2025-12-31",
+      "dimension_id": "d2_going_concern",
+      "experimental": false,
+      "worksheet": "data/ground_truth/d2_worksheets/shopify.md",
+      "worksheet_sha256": "632db7c05e4e89f88f1be0c84b198b970b44a127fc1bb1303e71bf72f2d02174",
+      "rating": "LOW",
+      "provenance": {
+        "method": "model_drafted_human_reviewed",
+        "drafted_by": "Claude Code (claude-opus-5-5)",
+        "drafted_on": "2026-12-18",
+        "reviewed_by": "Taiman Siddiqui",
+        "reviewed_on": "2026-12-18",
+        "signed_by_proxy": true
+      },
+      "deciding_criterion": "LOW",
+      "evidence": {
+        "passage": "\"In our opinion, the consolidated financial statements referred to above present fairly, in all material respects, the financial position of the Company as of December 31, 2025 and 2024, and the results of its operations and its cash flows for each of the three years in the period ended December 31, 2025 in conformity with accounting principles generally accepted in the United States of America.\" No going-concern paragraph follows; management's conclusion is the no-doubt outcome quoted in Q2.",
+        "pages": "81 (opinion); 69 (management's conclusion)"
+      },
+      "filing_sha256": "6368a3ddaa7fb47d26fbc68fe77ec62c293276fe4c1fdd2ffd8aaf8ac12a6176"
+    },
+    {
+      "id": "shopify__d3_legal_regulatory_exposure",
+      "company": "Shopify",
+      "filing": "shop-20251231.pdf",
+      "fiscal_year_end": "2025-12-31",
+      "dimension_id": "d3_legal_regulatory_exposure",
+      "experimental": true,
+      "worksheet": "data/ground_truth/d3_worksheets/shopify.md",
+      "worksheet_sha256": "a666f5c9a46471fe7b8acb2b9bf152709ea5edcf601ad1a3bd6168f8fd9e3774",
+      "rating": "LOW",
+      "provenance": {
+        "method": "model_drafted_human_reviewed",
+        "drafted_by": "Claude Code (claude-opus-5-5)",
+        "drafted_on": "2026-12-23",
+        "reviewed_by": "Taiman Siddiqui",
+        "reviewed_on": "2026-12-23",
+        "signed_by_proxy": true
+      },
+      "deciding_criterion": "LOW — no matter meets a HIGH or MEDIUM criterion",
+      "evidence": {
+        "passage": "\"The Company currently has no material pending litigation or claims. The Company is not aware of any litigation matters or loss contingencies that would be expected to have a material adverse effect on the business, consolidated financial position, results of operations or cash flows.\"",
+        "pages": "115"
+      },
+      "filing_sha256": "6368a3ddaa7fb47d26fbc68fe77ec62c293276fe4c1fdd2ffd8aaf8ac12a6176"
+    },
+    {
+      "id": "shopify__d5_internal_controls",
+      "company": "Shopify",
+      "filing": "shop-20251231.pdf",
+      "fiscal_year_end": "2025-12-31",
+      "dimension_id": "d5_internal_controls",
+      "experimental": false,
+      "worksheet": "data/ground_truth/d5_worksheets/shopify.md",
+      "worksheet_sha256": "eccfdf9fff415d628d832f27460207ae3c52e9882f6790ff52c032300c727bd5",
+      "rating": "LOW",
+      "provenance": {
+        "method": "model_drafted_human_reviewed",
+        "drafted_by": "Claude Code (claude-opus-5-5)",
+        "drafted_on": "2026-12-23",
+        "reviewed_by": "Taiman Siddiqui",
+        "reviewed_on": "2026-12-23",
+        "signed_by_proxy": true
+      },
+      "deciding_criterion": "LOW",
+      "evidence": {
+        "passage": "Management: \"…have determined that the Company's internal control over financial reporting was effective as of December 31, 2025.\" Auditor: \"Also in our opinion, the Company maintained, in all material respects, effective internal control over financial reporting as of December 31, 2025…\" No remediation reported.",
+        "pages": "77 (management); 81 (auditor)"
+      },
+      "filing_sha256": "6368a3ddaa7fb47d26fbc68fe77ec62c293276fe4c1fdd2ffd8aaf8ac12a6176"
+    }
+  ]
+}
