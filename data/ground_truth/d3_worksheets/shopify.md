@@ -32,8 +32,8 @@ Other current assets 234 209
 
 Confirm which column is the fiscal year-end being rated, then fill in:
 
-- Total current assets (current year): `________`
-- 10% line: `________`
+- Total current assets (current year): `$8,296 million (December 31, 2025, the first column)`
+- 10% line: `$829.6 million`
 
 ## D3 rubric (v1)
 
@@ -41,7 +41,7 @@ Confirm which column is the fiscal year-end being rated, then fill in:
 
 **MEDIUM:** No HIGH condition, AND one or more of: (a) a specific pending legal or regulatory matter (named case, party or proceeding) is described in Item 3 or the contingencies note without an accrual — this is the ASC 450-20-50-3/50-4 disclosure, and it qualifies whether or not the words 'reasonably possible' appear, including when the filing says the loss, its probability or its amount cannot be estimated — unless the filing states that the likelihood of loss is remote; (b) a named governmental authority in connection with an early-stage or informal inquiry, with no formal action and no quantified sanction (an unnamed reference such as 'responding to requests from government agencies' does not qualify); (c) a civil damages proceeding, not accrued, in which the quantified amount claimed exceeds 10% of consolidated current assets (the Item 103(b)(2) line). The HIGH scope rule applies.
 
-**LOW:** No HIGH or MEDIUM condition: Item 3 and the contingencies note describe no specific pending legal or regulatory matter beyond generic ordinary-course language (for example 'no material pending litigation or claims'), and the filing names no government investigation with company-specific detail. Matters resolved before the fiscal year, and matters resolved during it in the company's favour with no loss, do not count.
+**LOW:** No HIGH or MEDIUM condition, AND the retrieved passages include where specific matters would be listed: the legal / litigation section of the commitments and contingencies note, or an Item 3 that itself states the company is not party to any material pending legal proceedings without referring to the notes. Item 3 and the contingencies note describe no specific pending legal or regulatory matter beyond generic ordinary-course language (for example 'no material pending litigation or claims'), and the filing names no government investigation with company-specific detail. Matters resolved before the fiscal year, and matters resolved during it in the company's favour with no loss, do not count.
 
 ## Glossary
 
@@ -56,16 +56,11 @@ Confirm which column is the fiscal year-end being rated, then fill in:
 
 ## Matter log (you fill this in)
 
+> **Draft by Claude Code (model `claude-opus-5-5`), 2026-12-23, at the owner's request.** Reviewed and confirmed by Taiman Siddiqui on 2026-12-23. This is a model-drafted reading checked by a person, not an independent human reading. D3 has no external source to check a label against, so a drafted D3 label is a model's reading of the rubric.
+
 | # | Matter (short name) | PDF page(s) | Counterparty | Amount stated | ASC 450-20 | Stage | Criterion |
 |---|---|---|---|---|---|---|---|
-| 1 |  |  |  |  |  |  |  |
-| 2 |  |  |  |  |  |  |  |
-| 3 |  |  |  |  |  |  |  |
-| 4 |  |  |  |  |  |  |  |
-| 5 |  |  |  |  |  |  |  |
-| 6 |  |  |  |  |  |  |  |
-| 7 |  |  |  |  |  |  |  |
-| 8 |  |  |  |  |  |  |  |
+| 1 | Express Mobile, Inc. patent suit (D. Del.; Court of Appeals) | 115 | PRIVATE | NONE (a $55M liability recorded in 2022 was reversed in 2024) | NOT STATED | DISMISSED | none — resolved during FY2025 in the company's favour (appeal dismissed, no infringement), no loss |
 
 | Column | Allowed values |
 |---|---|
@@ -77,12 +72,12 @@ Confirm which column is the fiscal year-end being rated, then fill in:
 
 ## Verdict (you fill this in)
 
-- **Rating:** HIGH / MEDIUM / LOW
-- **Deciding criterion:** 
-- **Deciding passage (verbatim):** 
-- **PDF page:** 
-- **Ambiguities — places the rubric did not give a clear answer:** 
-- **Labeled by / date:** 
+- **Rating:** LOW
+- **Deciding criterion:** LOW — no matter meets a HIGH or MEDIUM criterion
+- **Deciding passage (verbatim):** "The Company currently has no material pending litigation or claims. The Company is not aware of any litigation matters or loss contingencies that would be expected to have a material adverse effect on the business, consolidated financial position, results of operations or cash flows."
+- **PDF page:** 115
+- **Ambiguities — places the rubric did not give a clear answer:** Express Mobile was resolved during the rated year ("In 2025, the U.S. Court of Appeals dismissed Express Mobile's appeal and affirmed there was no infringement by the Company"), in the company's favour with no loss, so LOW's rule says it does not count; the liability reversal was in 2024, the prior year. Item 1A's regulatory sentences (Source C) are generic and name no investigation. LOW's clause about "retrieved passages" concerns the agent's evidence; for a person reading the whole filing it is met by the note's Litigation and Loss Contingencies section (p. 115).
+- **Labeled by / date:** Drafted by Claude Code (`claude-opus-5-5`), 2026-12-23. Reviewed and confirmed by: Taiman Siddiqui, 2026-12-23 (signed by Claude Code at their instruction)
 
 ## Source A: Item 3 — Legal Proceedings (verbatim)
 

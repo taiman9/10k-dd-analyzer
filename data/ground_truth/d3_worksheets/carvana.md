@@ -24,8 +24,8 @@ Total current assets 4,594  4,892
 
 Confirm which column is the fiscal year-end being rated, then fill in:
 
-- Total current assets (current year): `________`
-- 10% line: `________`
+- Total current assets (current year): `$4,594 million (December 31, 2022, the first column)`
+- 10% line: `$459.4 million`
 
 ## D3 rubric (v1)
 
@@ -33,7 +33,7 @@ Confirm which column is the fiscal year-end being rated, then fill in:
 
 **MEDIUM:** No HIGH condition, AND one or more of: (a) a specific pending legal or regulatory matter (named case, party or proceeding) is described in Item 3 or the contingencies note without an accrual — this is the ASC 450-20-50-3/50-4 disclosure, and it qualifies whether or not the words 'reasonably possible' appear, including when the filing says the loss, its probability or its amount cannot be estimated — unless the filing states that the likelihood of loss is remote; (b) a named governmental authority in connection with an early-stage or informal inquiry, with no formal action and no quantified sanction (an unnamed reference such as 'responding to requests from government agencies' does not qualify); (c) a civil damages proceeding, not accrued, in which the quantified amount claimed exceeds 10% of consolidated current assets (the Item 103(b)(2) line). The HIGH scope rule applies.
 
-**LOW:** No HIGH or MEDIUM condition: Item 3 and the contingencies note describe no specific pending legal or regulatory matter beyond generic ordinary-course language (for example 'no material pending litigation or claims'), and the filing names no government investigation with company-specific detail. Matters resolved before the fiscal year, and matters resolved during it in the company's favour with no loss, do not count.
+**LOW:** No HIGH or MEDIUM condition, AND the retrieved passages include where specific matters would be listed: the legal / litigation section of the commitments and contingencies note, or an Item 3 that itself states the company is not party to any material pending legal proceedings without referring to the notes. Item 3 and the contingencies note describe no specific pending legal or regulatory matter beyond generic ordinary-course language (for example 'no material pending litigation or claims'), and the filing names no government investigation with company-specific detail. Matters resolved before the fiscal year, and matters resolved during it in the company's favour with no loss, do not count.
 
 ## Glossary
 
@@ -48,16 +48,18 @@ Confirm which column is the fiscal year-end being rated, then fill in:
 
 ## Matter log (you fill this in)
 
+> **Draft by Claude Code (model `claude-opus-5-5`), 2026-12-23, at the owner's request.** Reviewed and confirmed by Taiman Siddiqui on 2026-12-23. This is a model-drafted reading checked by a person, not an independent human reading. D3 has no external source to check a label against, so a drafted D3 label is a model's reading of the rubric.
+
 | # | Matter (short name) | PDF page(s) | Counterparty | Amount stated | ASC 450-20 | Stage | Criterion |
 |---|---|---|---|---|---|---|---|
-| 1 |  |  |  |  |  |  |  |
-| 2 |  |  |  |  |  |  |  |
-| 3 |  |  |  |  |  |  |  |
-| 4 |  |  |  |  |  |  |  |
-| 5 |  |  |  |  |  |  |  |
-| 6 |  |  |  |  |  |  |  |
-| 7 |  |  |  |  |  |  |  |
-| 8 |  |  |  |  |  |  |  |
+| 1 | In re Carvana Co. Securities Litigation (D. Ariz., CV-22-2126) | 125 | PRIVATE | NONE | NOT STATED | FORMAL | M-a |
+| 2 | City of Warwick Retirement System v. Carvana Co. (Maricopa County Superior Court, CV2022-013054) | 125 | PRIVATE | NONE | NOT STATED | FORMAL | M-a |
+| 3 | In re Carvana Co. Stockholders Litigation (Del. Ch., 2020-0415) | 125 | PRIVATE | NONE | NOT STATED | FORMAL | M-a |
+| 4 | Neal Vestal v. Carvana Co. (Del. Ch., 2022-0609) | 125 | PRIVATE | NONE | NOT STATED | FORMAL | M-a |
+| 5 | Taiae Bradley v. Carvana, LLC (E.D. Pa., 2:22-cv-02525) | 125 | PRIVATE | NONE | NOT STATED | FORMAL | M-a |
+| 6 | Dana Jennings, et al. v. Carvana, LLC (E.D. Pa., 5:21-cv-05400) | 125 | PRIVATE | NONE | NOT STATED | FORMAL | M-a |
+| 7 | Mountaineer Motors of Lenoir, LLC v. Carvana, LLC (W.D.N.C., 5:22-cv-00171) | 125 | PRIVATE | NONE | NOT STATED | FORMAL | M-a |
+| 8 | Requests from unnamed government agencies | 125 | GOV: unnamed | NONE | NOT STATED | UNCLEAR | none — the rubric excludes unnamed references for M-b |
 
 | Column | Allowed values |
 |---|---|
@@ -69,12 +71,12 @@ Confirm which column is the fiscal year-end being rated, then fill in:
 
 ## Verdict (you fill this in)
 
-- **Rating:** HIGH / MEDIUM / LOW
-- **Deciding criterion:** 
-- **Deciding passage (verbatim):** 
-- **PDF page:** 
-- **Ambiguities — places the rubric did not give a clear answer:** 
-- **Labeled by / date:** 
+- **Rating:** MEDIUM
+- **Deciding criterion:** M-a — named pending cases in the contingencies note, with no accrual
+- **Deciding passage (verbatim):** "These disputes include, but are not limited to, In re Carvana Co. Securities Litigation, United States District Court for the District of Arizona (Case No. CV-22-2126-PHX-MTL); […]" and "It is not possible to determine the probability of loss or estimate damages, if any, for any of the above matters, and therefore, the Company has not established reserves for any of these proceedings."
+- **PDF page:** 125–126
+- **Ambiguities — places the rubric did not give a clear answer:** (1) The note lists the seven cases by name and court only; it describes the allegations collectively (securities and antitrust laws, stockholders' rights, titling and registration), not case by case. The rubric's M-a needs only a named case, so each qualifies. (2) "The Company believes the claims in these matters are not material or are without merit" is not a statement that the likelihood of loss is remote, so M-a's remote exception does not apply. (3) "The Company also continues to work closely with government agencies to respond to their requests" names no agency, which the rubric says does not meet M-b; Item 1A's "Regulators in jurisdictions in which we have a dealer license have in the past … impose[d] economic fines, suspend[ed] or revoke[d] our license" (p. 29) and the 2022 title-and-registration complaints (p. 24) name no authority, so they meet neither H-b nor M-b. (4) No amount is claimed in any case, so M-c cannot apply.
+- **Labeled by / date:** Drafted by Claude Code (`claude-opus-5-5`), 2026-12-23. Reviewed and confirmed by: Taiman Siddiqui, 2026-12-23 (signed by Claude Code at their instruction)
 
 ## Source A: Item 3 — Legal Proceedings (verbatim)
 
