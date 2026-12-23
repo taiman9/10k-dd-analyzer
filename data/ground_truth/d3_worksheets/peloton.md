@@ -24,8 +24,8 @@ Total current assets 1,639.1  2,634.6
 
 Confirm which column is the fiscal year-end being rated, then fill in:
 
-- Total current assets (current year): `________`
-- 10% line: `________`
+- Total current assets (current year): `$1,639.1 million (June 30, 2023, the first column)`
+- 10% line: `$163.9 million`
 
 ## D3 rubric (v1)
 
@@ -33,7 +33,7 @@ Confirm which column is the fiscal year-end being rated, then fill in:
 
 **MEDIUM:** No HIGH condition, AND one or more of: (a) a specific pending legal or regulatory matter (named case, party or proceeding) is described in Item 3 or the contingencies note without an accrual — this is the ASC 450-20-50-3/50-4 disclosure, and it qualifies whether or not the words 'reasonably possible' appear, including when the filing says the loss, its probability or its amount cannot be estimated — unless the filing states that the likelihood of loss is remote; (b) a named governmental authority in connection with an early-stage or informal inquiry, with no formal action and no quantified sanction (an unnamed reference such as 'responding to requests from government agencies' does not qualify); (c) a civil damages proceeding, not accrued, in which the quantified amount claimed exceeds 10% of consolidated current assets (the Item 103(b)(2) line). The HIGH scope rule applies.
 
-**LOW:** No HIGH or MEDIUM condition: Item 3 and the contingencies note describe no specific pending legal or regulatory matter beyond generic ordinary-course language (for example 'no material pending litigation or claims'), and the filing names no government investigation with company-specific detail. Matters resolved before the fiscal year, and matters resolved during it in the company's favour with no loss, do not count.
+**LOW:** No HIGH or MEDIUM condition, AND the retrieved passages include where specific matters would be listed: the legal / litigation section of the commitments and contingencies note, or an Item 3 that itself states the company is not party to any material pending legal proceedings without referring to the notes. Item 3 and the contingencies note describe no specific pending legal or regulatory matter beyond generic ordinary-course language (for example 'no material pending litigation or claims'), and the filing names no government investigation with company-specific detail. Matters resolved before the fiscal year, and matters resolved during it in the company's favour with no loss, do not count.
 
 ## Glossary
 
@@ -48,16 +48,26 @@ Confirm which column is the fiscal year-end being rated, then fill in:
 
 ## Matter log (you fill this in)
 
+> **Draft by Claude Code (model `claude-opus-5-5`), 2026-12-23, at the owner's request.** Reviewed and confirmed by Taiman Siddiqui on 2026-12-23. This is a model-drafted reading checked by a person, not an independent human reading. D3 has no external source to check a label against, so a drafted D3 label is a model's reading of the rubric.
+
 | # | Matter (short name) | PDF page(s) | Counterparty | Amount stated | ASC 450-20 | Stage | Criterion |
 |---|---|---|---|---|---|---|---|
-| 1 |  |  |  |  |  |  |  |
-| 2 |  |  |  |  |  |  |  |
-| 3 |  |  |  |  |  |  |  |
-| 4 |  |  |  |  |  |  |  |
-| 5 |  |  |  |  |  |  |  |
-| 6 |  |  |  |  |  |  |  |
-| 7 |  |  |  |  |  |  |  |
-| 8 |  |  |  |  |  |  |  |
+| 1 | CPSC settlement over the Tread+ recall (Consumer Product Safety Act charges) | 164 | GOV: CPSC | SANCTION $19.1M civil penalty | NOT STATED | SETTLED | H-a — settled December 2022, during FY2023 |
+| 2 | SEC investigation of disclosures about the Tread+ recall and other matters | 164; 55 | GOV: SEC | NONE | NOT STATED | UNCLEAR | H-b |
+| 3 | DOJ and DHS investigation of CPSA obligations (2021 subpoenas, continuing) | 164; 55 | GOV: DOJ, DHS | NONE | NOT STATED | FORMAL | H-b |
+| 4 | In re Peloton Interactive, Inc. Securities Litigation (Wilson and Drori actions, E.D.N.Y.) | 164–165 | PRIVATE | SETTLEMENT $14.0M; ACCRUED (reserve previously taken) | ACCRUED | SETTLED | H-c — settlement agreement April 2023, subject to court approval |
+| 5 | Miller v. Peloton, putative class action over the Bike seat post (D.S.C., 3:23-cv-02101) | 164 | PRIVATE | NONE | NOT STATED | FORMAL | M-a |
+| 6 | Solomon v. Peloton, putative securities class action over the seat post recall (E.D.N.Y., 1:23-cv-04279) | 164 | PRIVATE | NONE | NOT STATED | FORMAL | M-a |
+| 7 | In re Peloton Interactive, Inc. Derivative Litigation (Chu, Genack, Liu, Franchi; E.D.N.Y.), stayed | 165–166 | PRIVATE | NONE | NOT STATED | FORMAL | M-a |
+| 8 | In re Peloton Interactive, Inc. Stockholder Derivative Litigation (Arslanian, Smith; Del. Ch.), stayed | 166 | PRIVATE | NONE | NOT STATED | FORMAL | M-a |
+| 9 | Blackburn v. Foley, derivative action (D. Del., 22-cv-01618) | 166 | PRIVATE | NONE | NOT STATED | FORMAL | M-a |
+| 10 | Hialeah and Deulina putative securities class action (S.D.N.Y.), motion to dismiss pending | 166 | PRIVATE | NONE | NOT STATED | FORMAL | M-a |
+| 11 | In re Peloton Interactive, Inc. 2023 Derivative Litigation (Manzella, Banks, Florentino; Del. Ch.) | 166 | PRIVATE | NONE | NOT STATED | FORMAL | M-a |
+| 12 | DISH patent suits (E.D. Tex.; ITC Section 337) | 166 | PRIVATE (the ITC is the forum) | SETTLEMENT $75.0M paid | NOT STATED | SETTLED | M-a under the scope rule — settled May 2023, during FY2023; see Ambiguities |
+| 13 | Mayville Engineering Co. v. Peloton, breach of supply contract (N.Y. Sup. Ct., 652735/2022) | 166–167 | PRIVATE | CLAIMED >$107.0M | NOT STATED | FORMAL | M-a (not M-c: $107.0M is below the $163.9M line) |
+| 14 | Tread+ class action and personal injury claims (no case named) | 164 | PRIVATE | NONE | NOT STATED | UNCLEAR | none — no named case, party or proceeding; see Ambiguities |
+| 15 | Recall reserves: Tread+ returns $24.4M, Tread+ repair $10.0M, Bike seat post $42.2M | 162 | n/a | ACCRUED $76.6M in total | n/a | n/a | none — the rubric treats recall reserves as operating estimates, not legal accruals |
+| 16 | Supplier settlements to end purchase commitments | 164 | PRIVATE | SETTLEMENT $22.0M | n/a | SETTLED | none — commercial agreements, not legal proceedings |
 
 | Column | Allowed values |
 |---|---|
@@ -69,12 +79,12 @@ Confirm which column is the fiscal year-end being rated, then fill in:
 
 ## Verdict (you fill this in)
 
-- **Rating:** HIGH / MEDIUM / LOW
-- **Deciding criterion:** 
-- **Deciding passage (verbatim):** 
-- **PDF page:** 
-- **Ambiguities — places the rubric did not give a clear answer:** 
-- **Labeled by / date:** 
+- **Rating:** HIGH
+- **Deciding criterion:** H-a (CPSC civil penalty), also H-b (SEC; DOJ and DHS) and H-c (accrued $14.0M securities settlement)
+- **Deciding passage (verbatim):** "In the settlement, which was publicly announced in January 2023, we agreed to pay a $19.1 million civil penalty, resolving the CPSC’s charges that we violated the Consumer Product Safety Act (“CPSA”)." Also: "The SEC is also investigating our public disclosures concerning the recall, as well as other matters" and "On April 17, 2023, the parties entered into a settlement agreement to resolve the action for $14.0 million, for which the Company had previously taken a reserve".
+- **PDF page:** 164
+- **Ambiguities — places the rubric did not give a clear answer:** (1) DISH: a $75.0M settlement paid during the year to a private party. The ITC is only the forum, so H-a does not apply, and a payment is not a stated accrual, so H-c does not apply; the rubric has no HIGH criterion for a private settlement paid in-year, so it is logged as M-a under the scope rule. It does not change the rating. (2) The Tread+ "class action litigation and private personal injury claims" name no case or party, so they are not logged as M-a. (3) The recall reserves are excluded by the rubric's own rule, and the supplier settlements are commercial, not legal proceedings. (4) The Wilson/Drori reserve amount is not stated separately; "$14.0 million, for which the Company had previously taken a reserve" is read as an accrual of that amount. (5) The filing does not say whether the SEC investigation is formal; H-b does not require it to be. (6) MEC's claim (more than $107.0M) is below the 10% line ($163.9M), so not M-c.
+- **Labeled by / date:** Drafted by Claude Code (`claude-opus-5-5`), 2026-12-23. Reviewed and confirmed by: Taiman Siddiqui, 2026-12-23 (signed by Claude Code at their instruction)
 
 ## Source A: Item 3 — Legal Proceedings (verbatim)
 
