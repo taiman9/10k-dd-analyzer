@@ -72,16 +72,18 @@ extend-exclude = ["venv"]
 select = ["E4", "E7", "E9", "F", "I", "B", "UP"]
 
 [tool.ruff.lint.per-file-ignores]
-# Tests and one-off check scripts put the project root on sys.path before
-# importing src.
-"tests/**" = ["E402"]
+# One-off check scripts put the project root on sys.path before importing src.
 "data/**" = ["E402"]
 
 [tool.ruff.lint.isort]
-known-first-party = ["src", "api"]
+known-first-party = ["src", "api", "tests"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+# The project root is importable, so tests import `src` without editing sys.path.
+pythonpath = ["."]
+# A misspelled marker is an error, not a silently unselected test.
+addopts = ["--strict-markers"]
 markers = [
     "live: test makes real network/API calls (Pinecone, Gemini) and requires credentials in .env. Deselect with -m \"not live\".",
 ]
